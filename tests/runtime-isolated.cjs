@@ -94,6 +94,29 @@ app.whenReady().then(async () => {
     await assert.rejects(async () => handles.get('scapi')(e), /disabled/i);
     await assert.rejects(async () => handles.get('spw')(e, 'query'), /disabled/i);
   });
+  for (const size of [-1, 2 * 1024 * 1024]) {
+    await check('Discord rejects malformed frame length ' + size, async () => {
+      const net = require('node:net');
+      const createConnection = net.createConnection;
+      net.createConnection = (_pipe, connected) => {
+        const sock = new (require('node:events').EventEmitter)();
+        sock.write = () => true;
+        sock.destroy = () => {if (!sock.destroyed) {sock.destroyed=true;sock.emit('close');}};
+        queueMicrotask(connected);
+        const timer = setTimeout(() => {const frame=Buffer.alloc(8);frame.writeInt32LE(1);frame.writeInt32LE(size,4);sock.emit('data',frame);},25);
+        timer.unref();
+        return sock;
+      };
+      try {
+        const e = {sender:wc,senderFrame:wc.mainFrame};
+        const response = await Promise.race([
+          handles.get('discord')(e,'123456789012345',{}),
+          new Promise((_resolve,reject)=>setTimeout(()=>reject(new Error('Malformed frame did not close connection')),1000))
+        ]);
+        assert.equal(response,'no-discord');
+      } finally { net.createConnection = createConnection; }
+    });
+  }
   await new Promise(r => setTimeout(r, 10000));
   finish();
 }).catch(e => { result.errors.push(String(e.stack || e)); finish(); });
