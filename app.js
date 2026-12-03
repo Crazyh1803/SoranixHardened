@@ -7,10 +7,12 @@ if (location.hostname === 'localhost') location.replace(location.href.replace('/
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+let sessionToken = null;
+localStorage.removeItem('spotamp.token');
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem('spotamp.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { localStorage.setItem('spotamp.' + k, JSON.stringify(v)); },
-  del(k) { localStorage.removeItem('spotamp.' + k); },
+  get(k, d) { if (k === 'token') return sessionToken ?? d; try { const v = localStorage.getItem('spotamp.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { if (k === 'token') { sessionToken = v; return; } localStorage.setItem('spotamp.' + k, JSON.stringify(v)); },
+  del(k) { if (k === 'token') sessionToken = null; localStorage.removeItem('spotamp.' + k); },
 };
 const REDIRECT = location.origin + location.pathname;
 const API = 'https://api.spotify.com/v1';
@@ -88,9 +90,12 @@ async function tokenRequest(params) {
 }
 async function exchangeCode(code, state) {
   if (state !== sessionStorage.getItem('spotamp.state')) throw new Error('Login state mismatch, please try again.');
+  const verifier = sessionStorage.getItem('spotamp.verifier');
+  sessionStorage.removeItem('spotamp.verifier');
+  sessionStorage.removeItem('spotamp.state');
   await tokenRequest({
     grant_type: 'authorization_code', code, redirect_uri: REDIRECT,
-    client_id: LS.get('clientId'), code_verifier: sessionStorage.getItem('spotamp.verifier'),
+    client_id: LS.get('clientId'), code_verifier: verifier,
   });
 }
 let refreshing = null;
@@ -178,7 +183,10 @@ async function api(path, { method = 'GET', body, bulk = false, cache = 0 } = {},
   noteRequest(key);
   let r;
   try {
-    r = await fetch(path.startsWith('http') ? path : API + path, {
+    const target = new URL(path.startsWith('http') ? path : API + path);
+    if (target.origin !== 'https://api.spotify.com' || !target.pathname.startsWith('/v1/') || target.username || target.password) throw new Error('Untrusted Spotify API destination');
+    r = await fetch(target, {
+      redirect: 'error',
       method,
       headers: { Authorization: 'Bearer ' + tok, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
@@ -4016,7 +4024,7 @@ async function showAbout(tab = 'about') {
   };
   $('[data-findgo]', back).onclick = search;
   find.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); search(); } };
-  $('[data-gh]', back).onclick = () => window.open('https://github.com/mixooo/Soranix/releases', '_blank');
+  $('[data-gh]', back).onclick = () => window.open('https://github.com/Crazyh1803/SoranixHardened/releases', '_blank');
   $('[data-c]', back).onclick = close;
   $('[data-x]', back).onclick = close;
   pick(Math.max(0, vers.findIndex(x => x.v === ver)));
@@ -4707,7 +4715,7 @@ function setupEq() {
    service, that you make in Discord's Developer Portal (Settings > Discord activity takes their
    ids). Nothing is sent while paused or stopped, and only to the Discord app on this PC. */
 const DCA = { on: LS.get('discord', false), last: '', sentAt: 0, warned: '', cleared: false };
-const DC_LOGO = 'https://raw.githubusercontent.com/mixooo/Soranix/main/icons/';
+const DC_LOGO = 'https://raw.githubusercontent.com/Crazyh1803/SoranixHardened/main/icons/';
 const DC_LOGOS = { spotify: DC_LOGO + 'discord-spotify.png', ytm: DC_LOGO + 'discord-ytm.png', sc: DC_LOGO + 'discord-sc.png' };
 const dcSvc = () => (YT.on ? YT.svc : 'spotify');
 const dcAppId = () => String(LS.get('discordApps', {})[dcSvc()] || '').trim();
@@ -5581,7 +5589,7 @@ function radioTick(changed, paused) {
      /search (songs, artists, albums, playlists)
    Anything else, or any failure, goes to the Web API as before. It uses the Spotify sign-in
    Soranix already has; Settings > Spotify web session turns it off. */
-const SPW = { on: LS.get('spwOn', true), ok: false, checked: 0, n: 0, fails: 0, plName: {} };
+const SPW = { on: false, ok: false, checked: 0, n: 0, fails: 0, plName: {} };
 const SPW_PATHS = /^\/(playlists\/[0-9A-Za-z]{22}\/items|artists\/[0-9A-Za-z]{22}(\/albums)?|albums\/[0-9A-Za-z]{22}(\/tracks)?|search)$/;
 async function spwReady() {
   if (!SPW.on || YT.on || !window.desktop?.spw) return false;
@@ -5595,7 +5603,7 @@ async function spwReady() {
   return SPW.asking;
 }
 function setSpw(on) {
-  SPW.on = on; LS.set('spwOn', on); SPW.checked = 0;
+  SPW.on = false; LS.set('spwOn', false); SPW.checked = 0;
   if (!on) window.desktop?.spw?.('stop'); else spwReady();
   showMsg(on ? 'SPOTIFY WEB SESSION: ON' : 'SPOTIFY WEB SESSION: OFF (WEB API ONLY)', 2500);
 }
@@ -5785,7 +5793,7 @@ const notesText = md => String(md || '').replace(/\r/g, '')
 async function notesFor(version) {
   const saved = LS.get('notes:' + version);
   if (saved) return saved;
-  const r = await fetch(`https://api.github.com/repos/mixooo/Soranix/releases/tags/v${version}`, { headers: { Accept: 'application/vnd.github+json' } });
+  const r = await fetch(`https://api.github.com/repos/Crazyh1803/SoranixHardened/releases/tags/v${version}`, { headers: { Accept: 'application/vnd.github+json' } });
   if (!r.ok) throw new Error('GitHub answered ' + r.status);
   const text = notesText((await r.json()).body);
   if (text) LS.set('notes:' + version, text);
@@ -5796,7 +5804,7 @@ async function showWhatsNew(manual = false) {
   if (!v) return;
   let text = '';
   try { text = await notesFor(v); }
-  catch (e) { if (manual) return winAlert(`The notes for Soranix ${v} couldn't be loaded (${e.message}).\n\nThey're also on github.com/mixooo/Soranix/releases`, { title: "WHAT'S NEW" }); return; }
+  catch (e) { if (manual) return winAlert(`The notes for Soranix ${v} couldn't be loaded (${e.message}).\n\nThey're also on github.com/Crazyh1803/SoranixHardened/releases`, { title: "WHAT'S NEW" }); return; }
   if (!text) { if (manual) winAlert(`No notes were published for Soranix ${v}.`, { title: "WHAT'S NEW" }); return; }
   winAlert(text, { title: `WHAT'S NEW IN SORANIX ${v}`, ok: 'Close', wide: true });
 }
@@ -5828,7 +5836,7 @@ window.desktop?.onUpdate?.(async m => {
   } else if (m.state === 'downloading') { UPDL.pct = m.pct; if (m.version) UPDL.version = m.version; if (!UPDL.on) Object.assign(UPDL, { on: true, t0: performance.now() }); }
   else if (m.state === 'installing') { UPDL.on = false; showMsg(`INSTALLING SORANIX ${m.version} - BACK IN A FEW SECONDS`, 8000); }
   else if (m.state === 'none') showMsg(`SORANIX ${m.version} IS THE LATEST VERSION`, 2500);
-  else if (m.state === 'error') (UPDL.on = false), winAlert('The update could not be installed:\n' + m.message + '\n\nYou can also download it from github.com/mixooo/Soranix/releases', { title: 'UPDATE' });
+  else if (m.state === 'error') (UPDL.on = false), winAlert('The update could not be installed:\n' + m.message + '\n\nYou can also download it from github.com/Crazyh1803/SoranixHardened/releases', { title: 'UPDATE' });
 });
 
 /* buttons under the taskbar preview (point at Soranix on the taskbar) */
