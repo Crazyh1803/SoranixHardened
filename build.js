@@ -28,7 +28,6 @@ for (const f of fs.readdirSync(path.join(ROOT, 'icons')).filter(f => /\.(png|ico
   fs.copyFileSync(path.join(ROOT, 'icons', f), path.join(appDir, 'icons', f));
 fs.mkdirSync(path.join(appDir, 'helpers'), { recursive: true });
 fs.copyFileSync(path.join(ROOT, 'helpers', 'balance.exe'), path.join(appDir, 'helpers', 'balance.exe'));
-fs.copyFileSync(path.join(ROOT, 'helpers', 'clip.exe'), path.join(appDir, 'helpers', 'clip.exe'));
 fs.mkdirSync(path.join(appDir, 'vendor'), { recursive: true });
 for (const f of fs.readdirSync(path.join(ROOT, 'vendor')))
   fs.copyFileSync(path.join(ROOT, 'vendor', f), path.join(appDir, 'vendor', f));
