@@ -1,0 +1,18 @@
+'use strict';
+const vm=require('node:vm');
+const fs=require('node:fs');
+const assert=require('node:assert/strict');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../app.js'),'utf8');
+const halt=source.slice(source.indexOf('function haltPlayback('),source.indexOf('function initPlayer('));
+const ready=source.slice(source.indexOf('function ready()'),source.indexOf('async function playBody('));
+let disconnects=0,reconnects=0;
+const player={disconnect:()=>disconnects++};
+const ctx={S:{player,deviceId:'test-device',track:{},paused:false},YT:{on:false},LS:{get:()=>({})},showMsg:()=>{},libStatus:()=>{},renderStatus:()=>{},renderPL:()=>{},showWin:()=>{},initPlayer:()=>{reconnects++;ctx.S.player={};}};
+vm.createContext(ctx);vm.runInContext(halt+ready+'\nthis.halt=haltPlayback;this.ready=ready;',ctx);
+ctx.halt({},'stale');assert.equal(disconnects,0);assert.equal(ctx.S.player,player);
+ctx.halt(player,'network failure');assert.equal(disconnects,1);assert.equal(ctx.S.player,null);assert.equal(ctx.S.deviceId,null);assert.equal(ctx.S.track,null);assert(ctx.S.stopped&&ctx.S.paused&&ctx.S.playbackFault);
+ctx.halt(player,'late duplicate');assert.equal(disconnects,1);
+assert.equal(ctx.ready(),false);assert.equal(reconnects,1);assert.equal(ctx.S.playbackFault,false);
+assert.equal(ctx.ready(),false);assert.equal(reconnects,1);
+ctx.S.player={disconnect:()=>{throw Error('already gone')}};assert.doesNotThrow(()=>ctx.halt(ctx.S.player,'failure'));assert.equal(ctx.S.player,null);
+console.log('Playback failure disconnect, stale/duplicate events, explicit retry, and disconnect exceptions passed.');

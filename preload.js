@@ -8,6 +8,7 @@ let over = null;
 const setOver = v => { if (v !== over) { over = v; ipcRenderer.send('ui-hover', v); } };
 
 if (OURS && process.isMainFrame) contextBridge.exposeInMainWorld('desktop', {
+  capabilities: { startup: false, updates: false, clipboardWatch: false, soundCloud: false, spotifyWebSession: false, nativeAudio: false },
   minimize: () => ipcRenderer.send('app-cmd', 'minimize'),
   quit: () => ipcRenderer.send('app-cmd', 'quit'),
   // Monitors' work areas and full bounds in page coordinates.

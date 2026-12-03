@@ -7,7 +7,7 @@ const path = require('path');
 const { execFileSync } = require('child_process');
 
 const ROOT = __dirname;
-const OUT = path.join(ROOT, 'release', 'Soranix');
+const OUT = path.join(ROOT, 'release', 'SoranixHardened');
 const DIST = path.join(ROOT, 'node_modules', 'electron', 'dist');
 const RCEDIT = path.join(ROOT, 'node_modules', 'rcedit', 'bin', 'rcedit-x64.exe');
 const APP_FILES = ['main.js', 'preload.js', 'index.html', 'app.js', 'ytm.js', 'ytm-bridge.js', 'eq-frame.js', 'skin.js', 'versions.js', 'style.css', 'manifest.json'];
@@ -18,7 +18,7 @@ const step = s => console.log('\n== ' + s);
 step('Copying the app engine');
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.cpSync(DIST, OUT, { recursive: true });
-fs.renameSync(path.join(OUT, 'electron.exe'), path.join(OUT, 'Soranix.exe'));
+fs.renameSync(path.join(OUT, 'electron.exe'), path.join(OUT, 'SoranixHardened.exe'));
 fs.rmSync(path.join(OUT, 'resources', 'default_app.asar'), { force: true });
 
 step('Adding Soranix');
@@ -32,16 +32,16 @@ for (const f of fs.readdirSync(path.join(ROOT, 'vendor')))
   fs.copyFileSync(path.join(ROOT, 'vendor', f), path.join(appDir, 'vendor', f));
 // same "name" as the dev copy, so your login and settings carry over
 fs.writeFileSync(path.join(appDir, 'package.json'), JSON.stringify({
-  name: 'soranix', productName: 'Soranix', version: pkg.version, main: 'main.js', description: pkg.description,
+  name: 'soranix-hardened', productName: 'Soranix Hardened', version: pkg.version, main: 'main.js', description: pkg.description,
 }, null, 2));
 
 step('Setting the icon and name on Soranix.exe');
-execFileSync(RCEDIT, [path.join(OUT, 'Soranix.exe'),
+execFileSync(RCEDIT, [path.join(OUT, 'SoranixHardened.exe'),
   '--set-icon', path.join(ROOT, 'icons', 'soranix.ico'),
-  '--set-version-string', 'ProductName', 'Soranix',
-  '--set-version-string', 'FileDescription', 'Soranix',
-  '--set-version-string', 'InternalName', 'Soranix',
-  '--set-version-string', 'OriginalFilename', 'Soranix.exe',
+  '--set-version-string', 'ProductName', 'Soranix Hardened',
+  '--set-version-string', 'FileDescription', 'Soranix Hardened',
+  '--set-version-string', 'InternalName', 'SoranixHardened',
+  '--set-version-string', 'OriginalFilename', 'SoranixHardened.exe',
   '--set-version-string', 'CompanyName', 'Soranix',
   '--set-version-string', 'LegalCopyright', '',
   '--set-file-version', pkg.version, '--set-product-version', pkg.version,
@@ -51,4 +51,4 @@ step('Signing for protected playback (castLabs EVS)');
 // must come last: any change to the exe after this breaks the signature
 execFileSync('python', ['-m', 'castlabs_evs.vmp', '-n', 'sign-pkg', OUT], { stdio: 'inherit' });
 
-console.log('\nDone: ' + path.join(OUT, 'Soranix.exe'));
+console.log('\nDone: ' + path.join(OUT, 'SoranixHardened.exe'));

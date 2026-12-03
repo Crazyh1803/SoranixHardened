@@ -1,5 +1,5 @@
 {
-  "name": "soranix",
+  "name": "soranix-hardened",
   "version": "1.0.339",
   "private": true,
   "description": "Classic-style desktop player for your Spotify account",
@@ -7,7 +7,7 @@
   "scripts": {
     "start": "electron .",
     "build": "node build.js",
-    "test:security": "node tests/security-static.cjs && node tests/auth-security.cjs && node tests/skin-security.cjs"
+    "test:security": "node tests/security-static.cjs && node tests/auth-security.cjs && node tests/skin-security.cjs && node tests/playback-fault.cjs"
   },
   "devDependencies": {
     "electron": "github:castlabs/electron-releases#ab2120c6a5d49d412bcb2b7e3f9c9c3e74cb0243",

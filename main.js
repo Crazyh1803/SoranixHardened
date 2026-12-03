@@ -170,7 +170,7 @@ if (IS_LINUX && !app.commandLine.hasSwitch('ozone-platform') && process.env.XDG_
 const PREVIEW = { until: 0, keys: false };
 let win = null;   // the see-through layer that draws every Soranix window
 let host = null;  // small player-sized window: the one the taskbar and Alt-Tab show
-if (IS_WIN) app.setAppUserModelId('Soranix');
+if (IS_WIN) app.setAppUserModelId('SoranixHardened');
 if (!app.requestSingleInstanceLock()) app.quit();
 // (started again while this copy is closing: its windows may be gone already, so they're checked first)
 // a music link Soranix was started with (spotify: links, when Settings > Links sends them here)

@@ -43,7 +43,19 @@ $actual = (Get-FileHash "$stage\runtime\$nodeZip" -Algorithm SHA256).Hash.ToLowe
 if (!(Select-String -LiteralPath "$stage\runtime\node-SHASUMS256.txt" -SimpleMatch "$actual  $nodeZip")) { throw 'Node checksum mismatch' }
 $records += @{package='node';version='24.15.0';sha256=$actual;file=$nodeZip}
 $records | ConvertTo-Json -Depth 10 | Set-Content "$stage\provenance.json" -Encoding utf8
-Get-ChildItem -LiteralPath $repo -Force | Where-Object Name -NotIn '.git','node_modules','release','dist','sandbox-input','Soranix-Offline-Test.wsb','tools' | Copy-Item -Destination "$stage\source" -Recurse -Force
+$sourceFiles = Get-Content "$repo\scripts\sandbox-source-files.json" -Raw | ConvertFrom-Json
+foreach ($relative in $sourceFiles) {
+  if ([IO.Path]::IsPathRooted($relative) -or $relative -match '(^|[/\\])(\.\.|\.git|\.env|\.npmrc|\.ssh)([/\\]|$)') { throw 'Unsafe source inventory entry' }
+  $source = Join-Path $repo $relative
+  if (!(Test-Path -LiteralPath $source -PathType Leaf)) { throw "Missing reviewed source file: $relative" }
+  $destination = Join-Path "$stage\source" $relative
+  New-Item -ItemType Directory -Force (Split-Path -Parent $destination) | Out-Null
+  Copy-Item -LiteralPath $source -Destination $destination -Force
+}
+foreach ($file in Get-ChildItem "$stage\source" -File -Recurse -Force) {
+  $relative = [IO.Path]::GetRelativePath("$stage\source", $file.FullName).Replace('\','/')
+  if ($relative -notin $sourceFiles) { throw "Unreviewed staged source file; use a fresh staging directory: $relative" }
+}
 Copy-Item "$repo\scripts\test-sandbox.ps1" "$stage\startup.ps1" -Force
 $entries = @(Get-ChildItem $stage -File -Recurse | Where-Object Name -ne 'input-manifest.json' | ForEach-Object { @{path=[IO.Path]::GetRelativePath($stage,$_.FullName);sha256=(Get-FileHash -LiteralPath $_.FullName).Hash} })
 $entries | ConvertTo-Json -Depth 5 | Set-Content "$stage\input-manifest.json"

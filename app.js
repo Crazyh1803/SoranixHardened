@@ -233,30 +233,32 @@ function loadSDK() {
   s.src = 'https://sdk.scdn.co/spotify-player.js';
   document.head.appendChild(s);
 }
+function haltPlayback(player, message) {
+  if (S.player !== player) return;
+  // Disconnect before accepting any more queued state/error events. A pause can
+  // lose a race with the SDK advancing through an unplayable playlist.
+  Object.assign(S, { player: null, deviceId: null, playbackFault: true, track: null, paused: true, stopped: true, pos: 0, dur: 0 });
+  try { player.disconnect(); } catch {}
+  showMsg('PLAYBACK FAILED - PLAYER DISCONNECTED; PRESS PLAY TO RECONNECT', 8000);
+  libStatus('Playback failed; the player was disconnected to prevent automatic skipping. ' + String(message || 'No further error detail.').slice(0, 300));
+  renderStatus(); renderPL();
+}
 function initPlayer() {
   if (S.player) return;
   const p = new Spotify.Player({ name: 'Soranix', getOAuthToken: cb => getToken().then(cb).catch(() => {}), volume: S.vol / 100 });
   S.player = p;
-  p.addListener('ready', ({ device_id }) => { S.deviceId = device_id; showMsg('SORANIX READY - PRESS PLAY', 2500); switchDone('Spotify'); mixResume(); });
-  p.addListener('not_ready', () => { S.deviceId = null; showMsg('PLAYER WENT OFFLINE', 2500); });
+  p.addListener('ready', ({ device_id }) => { if (S.player !== p) return; S.deviceId = device_id; showMsg('SORANIX READY - PRESS PLAY', 2500); switchDone('Spotify'); mixResume(); });
+  p.addListener('not_ready', () => { if (S.player !== p) return; S.deviceId = null; showMsg('PLAYER WENT OFFLINE', 2500); });
   p.addListener('initialization_error', ({ message }) => playerError('This browser cannot play Spotify audio (' + message + '). Use Chrome, Edge or Firefox.'));
   p.addListener('authentication_error', ({ message }) => playerError('Spotify rejected the login: ' + message));
   p.addListener('account_error', () => playerError('Spotify says this account cannot stream here. A Premium account is required.'));
-  // When Spotify refuses a song it jumps to the next one, which can chain through the whole
-  // playlist. Two refusals within 15 seconds: stop and explain instead of skipping on.
-  let errs = [];
+  // A failure stops this SDK instance immediately rather than allowing a skip loop.
   p.addListener('playback_error', ({ message }) => {
     console.log('[sdk] playback_error', message);
-    const now = Date.now(); errs = errs.filter(t => now - t < 15000); errs.push(now);
-    if (errs.length >= 2) {
-      errs = [];
-      p.pause().catch(() => {});
-      showMsg('SPOTIFY REFUSED TO PLAY HERE - STOPPED', 6000);
-      libStatus('Spotify refused to play songs in this player (DRM check failed), so playback was stopped instead of skipping through your list.');
-    } else showMsg('PLAYBACK ERROR: ' + message.toUpperCase(), 3000);
+    haltPlayback(p, message);
   });
   p.addListener('autoplay_failed', () => { console.log('[sdk] autoplay_failed'); showMsg('CLICK PLAY TO START AUDIO', 3000); });
-  p.addListener('player_state_changed', onState);
+  p.addListener('player_state_changed', s => { if (S.player === p) onState(s); });
   p.connect();
 }
 function playerError(text) { showMsg(text.toUpperCase(), 6000); libStatus(text); }
@@ -273,12 +275,13 @@ function onState(s) {
   osMedia(changed);
   renderStatus();
 }
-setInterval(() => { S.player?.getCurrentState().then(s => s && onState(s)).catch(() => {}); }, 1000);
+setInterval(() => { const player = S.player; player?.getCurrentState().then(s => S.player === player && s && onState(s)).catch(() => {}); }, 1000);
 const curPos = () => (S.paused ? S.pos : Math.min(S.dur, S.pos + performance.now() - S.ts));
 
 function ready() {
   if (YT.on) { if (!YT.ready) showMsg(YT.blocked ? 'SOUNDCLOUD IS BLOCKING THIS CONNECTION FOR NOW - TRY AGAIN LATER' : W().up + ' IS STILL STARTING - ONE MOMENT', 2500); return YT.ready; }
   if (!LS.get('token')) { showMsg('CONNECT SPOTIFY FIRST', 2000); showWin('lib', true); return false; }
+  if (S.playbackFault && !S.player) { S.playbackFault = false; initPlayer(); showMsg('RECONNECTING PLAYER - SELECT A SONG WHEN READY', 3000); return false; }
   if (!S.deviceId) { showMsg('PLAYER STILL STARTING - TRY AGAIN IN A SECOND', 2500); return false; }
   if (!S.activated) { S.activated = true; S.player.activateElement?.(); }
   return true;
@@ -2143,7 +2146,7 @@ function settingsItems() {
     { label: 'Music service: ' + (YT.on ? W().name : 'Spotify'), sub: serviceMenu },
     { label: 'Discord activity...', fn: discordSettings },
     { label: 'Last.fm' + (lfOn() ? ' (scrobbling)' : ''), sub: lastfmItems },
-    { label: 'Spotify web session' + (SPW.on ? (SPW.ok ? ' (fewer requests)' : '') : ': off'), disabled: !window.desktop?.spw || YT.on, sub: () => [
+    { label: 'Spotify web session (disabled in hardened build)', disabled: true, sub: () => [
       { label: 'On: read playlists, artists, albums and search through Spotify\'s own web player (no Web API limits)', check: SPW.on, fn: () => setSpw(true) },
       { label: 'Off: Web API only', check: !SPW.on, fn: () => setSpw(false) },
       '-',
@@ -2152,13 +2155,13 @@ function settingsItems() {
     { label: 'Hardware acceleration: ' + (!GPUS ? '?' : GPUS.active ? 'on' : 'off') + (GPUS && GPUS.next !== GPUS.active ? ' (changes at restart)' : ''), disabled: !window.desktop?.gpu, sub: gpuItems },
     '-',
     { label: 'Minimize to tray (icon next to the clock)', check: !!TRAYS?.tray, disabled: !window.desktop?.tray, fn: () => setTray({ tray: !TRAYS?.tray }) },
-    { label: 'Open Soranix when Windows starts' + (TRAYS?.tray ? ' (waits in the tray)' : ''), check: !!TRAYS?.startup, disabled: !window.desktop?.tray, fn: () => setTray({ startup: !TRAYS?.startup }) },
+    { label: 'Automatic startup (disabled in hardened build)', disabled: true },
     { label: 'Links (play Spotify, YouTube Music and SoundCloud links)', sub: linkItems },
     { label: 'Always on top', check: LS.get('onTop', false), disabled: !window.desktop?.setOnTop, fn: () => setOnTop(!LS.get('onTop', false)) },
     { label: `Global hotkeys (${keyName(GK.got.toggle) || 'Ctrl+Alt+Space'}, Ctrl+Alt+arrows), also in games`, check: LS.get('globalKeys', false), disabled: !window.desktop?.globalKeys, fn: () => setGlobalKeys(!LS.get('globalKeys', false)) },
     { label: 'Song covers in the library lists', check: rowArt(), fn: () => setRowArt(!rowArt()) },
     { label: 'Lyrics on the MilkDrop visualizer', check: VL.on, fn: () => setVisLyrics(!VL.on) },
-    { label: 'Lower music while someone talks (Discord, TeamSpeak...)', disabled: !window.desktop?.setDuck, sub: () =>
+    { label: 'Automatic audio ducking (disabled in hardened build)', disabled: true, sub: () =>
       [['Off', 0], ['A little (50%)', 50], ['A lot (80%)', 80], ['Silent', 100]].map(([n, v]) => ({ label: n, check: LS.get('duck', 0) === v, fn: () => setDuck(v) })) },
     { label: 'After a searched song, play similar music', check: radioEnabled(), fn: () => { LS.set('songRadio', !radioEnabled()); showMsg(radioEnabled() ? 'SEARCHED SONGS: SIMILAR MUSIC PLAYS NEXT' : 'SEARCHED SONGS: THE OTHER RESULTS PLAY NEXT', 2500); } },
     '-',
@@ -2171,7 +2174,7 @@ function settingsItems() {
     { label: 'Clear saved playlists and songs (cache)', fn: clearCache },
     '-',
     { label: "What's new in this version", disabled: !APP_VERSION, fn: () => showWhatsNew(true) },
-    { label: 'Check for updates' + (APP_VERSION ? ` (you have ${APP_VERSION})` : ''), disabled: !window.desktop?.checkUpdate, fn: () => { showMsg('CHECKING FOR UPDATES...', 1500); window.desktop.checkUpdate(); } },
+    { label: 'Application updates (disabled in hardened build)', disabled: true },
   ];
 }
 
@@ -3886,12 +3889,12 @@ const ABOUT_TEXT = [
   '- Menu > Settings resets window positions, sizes and column widths',
   '',
   'GOOD TO KNOW',
-  '- Balance really pans Soranix\'s sound (left / right) through Windows',
+  '- Native balance and audio ducking are disabled in this hardened build',
   '- Up Next (the UP button in the library) shows what plays next: double-click a song to jump to it',
   '- Spotify limits how many requests an app may make, so Soranix keeps copies of your playlists and lists on this PC and asks Spotify as rarely as it can. If Spotify asks to wait, saved copies keep working',
-  '- Updates: Soranix checks for new versions and asks before installing (Settings > Check for updates)',
+  '- Automatic updating and startup registration are disabled in this hardened build',
   '- Windows media controls, media keys and the taskbar preview buttons control Soranix too',
-  '- Your login and settings are stored only on this PC. Troubleshooting log: %APPDATA%\\Soranix\\soranix.log',
+  '- Spotify and Last.fm application credentials remain in memory. Preferences use the separate SoranixHardened profile. Service website cookies can persist in that profile.',
 ].join('\n');
 const ABOUT_CREDITS = [
   'MUSIC',

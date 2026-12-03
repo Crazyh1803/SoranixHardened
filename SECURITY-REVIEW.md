@@ -1,46 +1,53 @@
-# Soranix Hardened — security review
+# Soranix Hardened security verification
 
-Status: experimental, not approved for installation. Upstream: mixooo/Soranix; retain attribution and verify licensing before redistribution.
+Reviewed 2026-12-03. Status: **not approved for primary-system installation or release**. Upstream attribution remains mixooo/Soranix; review redistribution rights separately.
 
-## Initial changes
-- Background clipboard monitor and its native helper removed.
-- Upstream automatic updater disabled; compatibility IPC handlers return disabled status.
-- Windows build no longer includes clipboard helper.
+## Current blocker
 
-## Release blockers
-- Review all privileged IPC senders, navigation restrictions, session permissions and network destinations.
-- Review authentication flows and token handling; use supported authorization mechanisms.
-- Audit remaining native balance helper and remove or build from reviewed source.
-- Review startup persistence, protocol registration, local HTTP server and legacy scripts.
-- Audit lockfile, Electron fork, bundled libraries, installer and build workflows; verify provenance.
-- Remove or disable stale UI controls and test manual link entry.
-- Perform syntax checks, dependency vulnerability checks and isolated runtime tests with disposable accounts; verify outbound traffic and filesystem access.
-- Build independently from a reviewed commit; do not use upstream binaries or enable release workflows before review.
+Spotify authentication, library access and SDK device registration succeeded in the contained online Sandbox. The user heard only one or two seconds before tracks skipped. Targeted diagnostics subsequently recorded HTTP 500 responses from Spotify licensing endpoints and a playback error. After the stop-on-error change, the user confirmed playback stopped with an error; a later attempt displayed "Device not found." Reliable playback is not verified. The precise upstream/client compatibility cause is not established.
 
-## Verified on 2026-12-03
-- Host terminal and Windows Sandbox CLI available. Desktop was locked; no interactive guest session was available.
-- Updated package.json and lockfile to override cross-spawn 7.1.0; fresh registry bulk advisory query returned no advisories for the 32 registry packages checked. This excludes native Electron, Chromium and Widevine security status.
-- Downloaded all registry archives without lifecycle scripts. Each archive matched lockfile SHA-512 and registry metadata. No npm installation or application execution occurred on the host.
-- Node 24.15.0 portable archive matched nodejs.org checksums; node.exe had a valid OpenJS Foundation signature.
-- castLabs Electron 45.2.1+wvcus archive SHA-256: a17f87a95a62e8f336d6fa18e57b9bc83d513b02211e4e5771a45cfd7482740e. It matches checksums.json at pinned commit ab2120c6a5d49d412bcb2b7e3f9c9c3e74cb0243 and GitHub's release-asset digest. Executable and source commit are unsigned; release is not immutable. These are provenance limitations, not proof of maliciousness.
-- Fresh offline Sandbox used a single read-only staged-input mapping, no clipboard, no host profile or credential directory mappings, and no IPv4 or IPv6 default route. A write probe confirmed the mapping was read-only; no credential environment variables were found by the explicit name-pattern check. No writable output mapping was used.
-- Static regression suite, OAuth state/verifier/replay and memory-only credential tests, and skin ZIP bounds/streamed expansion tests passed inside Sandbox.
-- All four vendored libraries matched the locked npm archives byte-for-byte. Preserve publisher bytes with vendor/** -text; Git line-ending conversion otherwise changes hashes.
-- Portable package assembled inside Sandbox without rcedit, signing, MSI creation or upstream installers.
-- Nineteen runtime checks passed using an instrumented portable entry point on the Sandbox service desktop, with original main.js and renderer code. Checks covered window sandboxing/context isolation/Node isolation, renderer bridge, local HTTP headers/private-file/traversal/method/Host rejection, forged IPC sender and subframe rejection, malformed native geometry, absent persistent Spotify token, disabled integrations, and negative/oversized Discord frame rejection. Original portable package.json was restored after instrumentation. This was not an interactive or online account test.
+The published castLabs runtime is documented as development VMP-signed; production playback can require production signing. This is a compatibility consideration, **not a proven explanation for these HTTP 500 responses**. See [castLabs documentation](https://github.com/castlabs/electron-releases).
 
-## Additional hardening
-- Bounded skin ZIP entry counts, input sizes, declared and actual expanded sizes, and directory offsets; ignore non-image/text payloads and use a null-prototype file map.
-- Reject OAuth callbacks with absent state, absent/invalid PKCE verifier, or missing code; consume state/verifier before token exchange.
-- Last.fm keys/session secrets now remain in memory; legacy plaintext storage in this fork's isolated profile is cleared. Reconnect after restart.
-- Bound native geometry inputs and Discord IPC frame/buffer sizes; close unfinished Discord handshakes.
-- Quarantine legacy server/launch/shortcut/process-termination scripts, release builds, signing, MSI creation and publication until verification is complete.
+## Verified results
 
-## Remaining installation blockers
-- Unlock desktop and establish an interactive guest session to test real window interaction and user-visible permission/navigation behavior.
-- Test supported authentication and playback with disposable accounts in a separately contained online environment, without host credentials or writable host shares. Verify actual outbound destinations and filesystem/registry writes. Offline tests cannot establish online behavior.
-- Resolve runtime provenance assurance appropriate for host installation; publisher checksums do not establish independently reproducible native binaries or signed publisher identity.
-- Build and test a reviewed installer, including clean install, upgrade, uninstall and persistence behavior. Current installer paths remain deliberately quarantined.
-- Confirm redistribution licensing before any public binary release.
+| Check | Actual result |
+| --- | --- |
+| Registry packages | 32 archives matched both lockfile SHA-512 and registry metadata; fresh bulk advisory response was empty. Native Electron/Chromium/Widevine are excluded from that advisory result. |
+| Dependency override | cross-spawn 7.1.0 recorded in package.json and package-lock.json. |
+| Node | Portable 24.15.0 archive matched nodejs.org checksums; node.exe had a valid OpenJS Foundation signature. |
+| Electron | 45.2.1+wvcus archive matched the checksum at commit ab2120c6a5d49d412bcb2b7e3f9c9c3e74cb0243 and GitHub's release-asset digest. Executable and commit are unsigned; release is not immutable. |
+| Bundled libraries | All four vendored libraries matched the locked npm archive files byte-for-byte; Git preserves publisher bytes with vendor/** -text. |
+| Offline isolation | One read-only staged-input mapping; a write probe failed as intended. No network default routes, clipboard, host profile or credential directory mappings, or writable output shares. Explicit credential environment-name check was empty. |
+| Automatic startup | LogonCommand ran the test script in a fresh signed-in Sandbox without clipboard entry. |
+| Regression tests | Static, OAuth state/verifier/replay, memory-only credentials, bounded skin decompression and playback-fault tests passed inside Sandbox. |
+| Final runtime suite | All 20 checks passed against the final source, with an instrumented portable entry point and separate test profile. Checks cover renderer sandbox/context/Node isolation, trusted bridge, HTTP headers/private-file/traversal/method/Host denial, forged and subframe IPC denial, geometry validation, advertised disabled capabilities, disabled integrations, and malformed Discord frames. |
+| Interactive UI | Launch, service selection, library dismissal, settings inspection and normal exit were observed. |
+| Installer | 18 assertions passed for per-user install/repair, synthetic MSI upgrade 1.0.339 to 1.0.340, uninstall, upstream-folder sentinel preservation and no automatic app launch. Initial clean install completed successfully after exceeding the original two-minute test limit. The synthetic version test reused an application payload; it is not application-version compatibility coverage. |
+| Installer limitation | MSI builds used -sval; ICE validation was skipped. No MSI was exported for host installation. Normal build/sign/install/publish scripts remain quarantined. |
+| Online containment | Fresh guest-only firewall configuration enabled all profiles, blocked default outbound traffic, enabled two private-network block rules and five narrow allow rules for HTTPS, public DNS, DHCP and the local UI. Public DNS and authenticated TLS to accounts.spotify.com succeeded. No host firewall setting was changed. |
+| Widevine | Installed inside the online Sandbox; DLL version 4.10.3112.0 had a valid Google signature. Its SHA-256 is recorded below. |
 
-No malware scan, comprehensive dynamic filesystem/registry trace, real-account playback, installer validation or primary-system test was performed. No main merge or release was made. Do not install on the primary system yet.
+## Runtime hashes
+
+- Electron archive SHA-256: a17f87a95a62e8f336d6fa18e57b9bc83d513b02211e4e5771a45cfd7482740e
+- Widevine DLL SHA-256: 7b44e84403fbb3faee15ca2d56eb8432fdf4eb68812c4460abdd20972528e825
+- Test-only WiX portable archive SHA-256: 6ac824e1642d6f7277d0ed7ea09411a508f6116ba6fae0aa5f2c7daa2ff43d31. Downloaded from the official wix3141rtm GitHub release; its tools are unsigned and were executed only in Sandbox.
+
+## Changes
+
+- Removed native clipboard/audio helpers, upstream update installation, protocol takeover and private Spotify/SoundCloud integrations. The unavailable features now have disabled UI labels. Manual link paste remains available.
+- Privileged messages require the trusted main frame. Renderers use isolation and sandboxing; unsolicited permissions/capture are denied.
+- Spotify and Last.fm application credentials remain in memory. Website cookies can persist in the separate SoranixHardened guest profile until Sandbox disposal.
+- Reject missing OAuth state/code or missing/invalid PKCE verifier; consume state/verifier before token exchange.
+- Bound skin ZIP sizes, offsets, entries and streamed expansion; reject malformed geometry and Discord frame sizes.
+- Give the fork independent installer upgrade/component identities, install directory, registry keys, shortcuts and AppUserModelId. Removed the Winampify migration launcher and post-install auto-launch.
+- Stage only an explicit reviewed source inventory; reject unexpected staged source files rather than copying ignored working-folder credentials.
+- Corrected the PowerShell process exit-code check by retaining the process handle and refreshing it.
+- Playback errors now disconnect the owning SDK instance, clear playback state and ignore late state events. Reconnection is explicit; unit tests cover stale/duplicate events and disconnect exceptions. Removed the misleading blanket attribution of every playback error to DRM.
+- Test-only online diagnostics record destination hostnames, command categories, status codes and playback flags; they do not record passwords, tokens, request contents, track IDs or titles.
+
+## Remaining work
+
+Resolve the demonstrated licensing/device playback failure, complete ICE and application upgrade/rollback validation, establish native-runtime provenance assurance suitable for host installation, and complete process-attributed filesystem/registry and outbound behavior tracing. Widevine uses a separate native component update service; disabling application updates does not disable that service.
+
+These tests are not a malware certification. No comprehensive malware scan, exhaustive dynamic trace or primary-system test was performed. No host application installation, main merge or release was made.

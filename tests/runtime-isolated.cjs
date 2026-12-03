@@ -9,6 +9,8 @@ if (process.platform !== 'win32' || !fs.existsSync('C:\\SoranixInput\\input-mani
   app.exit(2);
   return;
 }
+fs.mkdirSync('C:\\SoranixRuntimeTestProfile', {recursive:true});
+app.setPath('appData','C:\\SoranixRuntimeTestProfile');
 const output = 'C:\\SoranixResults';
 fs.mkdirSync(output, { recursive: true });
 const result = { versions: process.versions, checks: [], errors: [], windows: [] };
@@ -20,7 +22,8 @@ ipcMain.handle = (channel, handler) => { handles.set(channel, handler); original
 ipcMain.on = (channel, handler) => { listeners.set(channel, handler); return originalOn(channel, handler); };
 app.on('web-contents-created', (_e, wc) => {
   wc.on('render-process-gone', (_ev, d) => result.errors.push({ renderProcessGone: d }));
-  wc.on('console-message', (_ev, _level, message) => {
+  wc.on('console-message', (...args) => {
+    const message = typeof args[1] === 'object' ? args[1]?.message : args[2];
     if (/Uncaught|ReferenceError|SyntaxError/.test(message)) result.errors.push({ renderer: message });
   });
 });
@@ -72,6 +75,10 @@ app.whenReady().then(async () => {
   await check('Renderer has bridge and no Node globals', async () => {
     const state = await wc.executeJavaScript('({bridge:typeof window.desktop?.quit,node:typeof require,process:typeof process})');
     assert.deepEqual(state, {bridge:'function',node:'undefined',process:'undefined'});
+  });
+  await check('Quarantined features are advertised as unavailable', async () => {
+    const policy = await wc.executeJavaScript('window.desktop.capabilities');
+    assert(policy && Object.values(policy).every(v=>v===false));
   });
   await check('Every privileged invoke rejects forged senders', async () => {
     assert(handles.size > 10);

@@ -1,5 +1,8 @@
 param([switch]$PreflightOnly)
 $ErrorActionPreference = 'Stop'
+if (!(Test-Path C:\SoranixInput\input-manifest.json)) { throw 'Prepared Windows Sandbox input mapping required' }
+$identity = [Security.Principal.WindowsIdentity]::GetCurrent()
+if ($identity.User.Value -ne 'S-1-5-18' -and $identity.Name -notmatch '\\WDAGUtilityAccount$') { throw 'Disposable Sandbox identity required' }
 $out = 'C:\SoranixResults'
 New-Item -ItemType Directory -Force $out | Out-Null
 foreach ($name in 'preflight.exit','complete.exit','runtime.exit','failure.txt') { Remove-Item -LiteralPath (Join-Path $out $name) -Force -ErrorAction SilentlyContinue }
@@ -50,6 +53,9 @@ try {
   & "$nodeDir\node.exe" tests\auth-security.cjs *> "$out\auth-tests.txt"
   if ($LASTEXITCODE) { throw 'Authentication security regression failed' }
   $checks += 'authentication security regression passed'
+  & "$nodeDir\node.exe" tests\playback-fault.cjs *> "$out\playback-fault-tests.txt"
+  if ($LASTEXITCODE) { throw 'Playback fault regression failed' }
+  $checks += 'playback fault regression passed'
   New-Item -ItemType Directory -Force node_modules | Out-Null
   $provenance = Get-Content C:\SoranixInput\provenance.json -Raw | ConvertFrom-Json
   foreach ($p in $provenance | Where-Object registryMatch) {
@@ -100,8 +106,11 @@ try {
     $instrumented.main = 'tests/runtime-isolated.cjs'
     $instrumented | ConvertTo-Json -Depth 10 | Set-Content $packageFile
     $p = Start-Process -FilePath C:\SoranixPortable\electron.exe -ArgumentList '--disable-gpu' -WorkingDirectory C:\SoranixPortable\resources\app -RedirectStandardOutput "$out\electron-stdout.txt" -RedirectStandardError "$out\electron-stderr.txt" -PassThru
+    $processHandle = $p.Handle
     if (!$p.WaitForExit(135000)) { Stop-Process -Id $p.Id -Force; throw 'Runtime timed out' }
+    $p.Refresh()
     if ($p.ExitCode -ne 0) { throw "Runtime failed: $($p.ExitCode)" }
+    if (!(Test-Path "$out\runtime.exit") -or (Get-Content "$out\runtime.exit") -ne '0') { throw 'Runtime harness did not report success' }
   } finally { [IO.File]::WriteAllBytes($packageFile, $originalPackage) }
   Set-Content "$out\complete.exit" '0'
 } catch {
