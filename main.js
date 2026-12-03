@@ -1381,46 +1381,9 @@ app.whenReady().then(async () => {
   });
   // the link Soranix was started with (asked for once, when the player is ready)
   ipcMain.handle('start-link', () => { const l = startLink; startLink = ''; return l; });
-  // Settings > Links > Play copied links: a new music link copied in another app (Discord,
-  // Telegram, a browser...) shows a Windows notification, and clicking it plays the link.
-  // The clipboard is watched by a tiny helper (helpers/clip.exe), not by Soranix itself:
-  // reading the clipboard waits on whichever app put something there, and a stuck app would
-  // freeze Soranix. Windows tells the helper when the clipboard changes (no polling); it quits
-  // with Soranix.
-  let clipProc = null, clipNote = null;
-  const clipStop = () => { try { clipProc?.kill(); } catch {} clipProc = null; };
-  app.on('will-quit', clipStop);
-  ipcMain.handle('link-watch', (_e, on) => {
-    clipStop();
-    if (!on || !IS_WIN) return false;
-    const exe = path.join(ROOT, 'helpers', 'clip.exe');
-    if (!fs.existsSync(exe)) return false;
-    clipProc = spawn(exe, [], { windowsHide: true, stdio: ['pipe', 'pipe', 'ignore'] });
-    clipProc.on('error', () => { clipProc = null; });
-    let buf = '';
-    clipProc.stdout.on('data', d => {
-      buf += d; const lines = buf.split(/\r?\n/); buf = lines.pop();
-      for (const l of lines) {
-        const t = Buffer.from(l.trim(), 'base64').toString('utf8');
-        if (t && win && !win.isDestroyed()) win.webContents.send('link-event', { type: 'copied', text: t });
-      }
-    });
-    const me = clipProc; clipProc.on('exit', () => { if (clipProc === me) clipProc = null; });
-    return true;
-  });
-  ipcMain.handle('link-notify', (_e, title, body, text) => {
-    if (!Notification.isSupported()) return false;
-    try { clipNote?.close(); } catch {}
-    clipNote = new Notification({ title: String(title), body: String(body), silent: true });
-    noteLink = { text: String(text), at: Date.now() };
-    clipNote.on('click', () => {
-      noteLink = null;
-      if (host && !host.isDestroyed()) { if (host.isMinimized()) host.restore(); host.show(); }
-      if (win && !win.isDestroyed()) { win.focus(); win.webContents.send('link-event', { type: 'open', text: String(text) }); }
-    });
-    clipNote.show();
-    return true;
-  });
+  // Hardened fork: never monitor the system clipboard.
+  ipcMain.handle('link-watch', () => false);
+  ipcMain.handle('link-notify', () => false);
   // Settings > Links > Open spotify: links in Soranix: Windows sends spotify: links (from Discord,
   // browsers, the "Open in app" buttons) to Soranix instead of the Spotify app. What was there
   // before is kept and put back when it's turned off. (The Spotify app takes them back each time
@@ -1615,78 +1578,13 @@ app.whenReady().then(async () => {
     } catch (err) { return { error: err.message }; }
   });
 
-  // ---------------------------------------------------------------- updates
-  // Twice a day Soranix asks GitHub whether a newer release exists. If so, the page asks you
-  // first; only when you press Install is the new MSI downloaded, checked against the SHA-256
-  // fingerprint published with the release, and installed (Soranix closes, updates, restarts).
-  const UPD = { latest: null, busy: false };
-  const say = m => { if (win && !win.isDestroyed()) win.webContents.send('update', m); };
+  // Hardened fork: no upstream update downloads or installation.
   ipcMain.handle('app-version', () => app.getVersion());
-  ipcMain.on('update-check', () => checkForUpdate(true));
-  ipcMain.on('update-install', () => installUpdate());
-  // a restarted player page (a switch to YouTube Music / SoundCloud) asks how far the download is
-  ipcMain.handle('update-progress', () => UPD.dl || null);
-  async function checkForUpdate(manual = false) {
-    if (UPD.busy) return;
-    // the self-updater installs MSI packages, so it only runs on Windows
-    if (!IS_WIN) { if (manual) say({ state: 'error', message: 'automatic updates are Windows-only; get new Mac / Linux builds from GitHub releases' }); return; }
-    try {
-      const rel = await ghJson(`https://api.github.com/repos/${REPO}/releases/latest`);
-      const version = String(rel.tag_name || '').replace(/^v/, '');
-      const msi = (rel.assets || []).find(a => /\.msi$/i.test(a.name));
-      const sum = (rel.assets || []).find(a => /\.msi\.sha256$/i.test(a.name));
-      if (!isNewer(version, app.getVersion()) || !msi || !sum || !fromRepo(msi.browser_download_url) || !fromRepo(sum.browser_download_url)) {
-        if (manual) say({ state: 'none', version: app.getVersion() });
-        return;
-      }
-      UPD.latest = { version, name: msi.name, size: msi.size, msiUrl: msi.browser_download_url, sumUrl: sum.browser_download_url };
-      say({ state: 'available', manual, version, current: app.getVersion(), sizeMB: Math.round(msi.size / 1048576), notes: String(rel.body || '') });
-    } catch (e) {
-      console.log('[update] check failed:', e.message);
-      if (manual) say({ state: 'error', message: e.message });
-    }
-  }
-  async function installUpdate() {
-    const u = UPD.latest; if (!u || UPD.busy) return;
-    UPD.busy = true;
-    try {
-      const dir = path.join(app.getPath('temp'), 'Soranix-update');
-      fs.mkdirSync(dir, { recursive: true });
-      const file = path.join(dir, u.name.replace(/[^\w.-]/g, '_'));
-      // the fingerprint published next to the MSI
-      const expect = (await ghText(u.sumUrl)).trim().split(/\s+/)[0].toLowerCase();
-      if (!/^[0-9a-f]{64}$/.test(expect)) throw new Error('the release has no valid fingerprint');
-      // download, hashing as it arrives
-      const r = await fetch(u.msiUrl, { headers: { 'User-Agent': 'Soranix-Updater' } });
-      if (!r.ok || !r.body) throw new Error('download failed (' + r.status + ')');
-      const hash = require('crypto').createHash('sha256'), out = fs.createWriteStream(file);
-      const total = +r.headers.get('content-length') || u.size || 0;
-      let got = 0, lastPct = -1;
-      for await (const chunk of r.body) {
-        hash.update(chunk); got += chunk.length;
-        if (!out.write(chunk)) await new Promise(res => out.once('drain', res));
-        const pct = total ? Math.floor(got * 100 / total) : 0;
-        if (pct !== lastPct) { lastPct = pct; UPD.dl = { version: u.version, pct }; say({ state: 'downloading', pct, version: u.version }); }
-      }
-      await new Promise((res, rej) => out.end(err => (err ? rej(err) : res())));
-      if (hash.digest('hex') !== expect) { fs.rmSync(file, { force: true }); throw new Error('the download did not match its fingerprint, so it was not installed'); }
-      UPD.dl = null;
-      say({ state: 'installing', version: u.version });
-      // after Soranix has closed: install quietly (progress bar only), then start the new version
-      const exe = installedExe();
-      const cmd = `ping -n 4 127.0.0.1 >nul & msiexec /i "${file}" /passive /norestart /l*v "${path.join(dir, 'install.log')}" & start "" "${exe}"`;
-      spawn('cmd.exe', ['/d', '/s', '/c', `"${cmd}"`], { detached: true, stdio: 'ignore', windowsHide: true, windowsVerbatimArguments: true }).unref();
-      setTimeout(() => app.quit(), 800);
-    } catch (e) {
-      UPD.busy = false; UPD.dl = null;
-      console.log('[update] install failed:', e.message);
-      say({ state: 'error', message: e.message });
-    }
-  }
-  if (app.isPackaged && IS_WIN) {
-    setTimeout(() => checkForUpdate(false), 20000);
-    setInterval(() => checkForUpdate(false), 12 * 3600000);
-  }
+  ipcMain.on('update-check', () => {
+    if (win && !win.isDestroyed()) win.webContents.send('update', { state: 'error', message: 'Automatic updates are disabled in this fork.' });
+  });
+  ipcMain.on('update-install', () => {});
+  ipcMain.handle('update-progress', () => null);
 
   // The page reports where the player is (main + EQ + playlist). Keep the main window under
   // it and refresh the picture Alt-Tab shows. While a window is being dragged the picture is
