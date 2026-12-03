@@ -593,7 +593,7 @@ app.whenReady().then(async () => {
     if (change && typeof change === 'object') {
       if ('tray' in change) { TRAY.tray = !!change.tray; if (TRAY.tray) trayMake(); else { trayDrop(); showPlayer(); } }
       if ('startup' in change) {
-        TRAY.startup = !!change.startup;
+        TRAY.startup = false;
         app.setLoginItemSettings({ openAtLogin: TRAY.startup, path: process.execPath, args: loginArgs() });
       }
       try { fs.writeFileSync(TRAY_FILE(), JSON.stringify(TRAY)); } catch {}
@@ -626,30 +626,9 @@ app.whenReady().then(async () => {
   function ytmWindow() {
     if (ytm && !ytm.isDestroyed()) return ytm;
     const ses = session.fromPartition('persist:ytm');
-    // Google's sign-in refuses browsers built into apps ("This browser or app may not be
-    // secure"). This window introduces itself as Firefox, and without the Chrome-only
-    // "client hints" that would give it away; YouTube Music works the same in Firefox.
-    ses.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:133.0) Gecko/20100101 Firefox/133.0');
-    // Nobody looks at this window, so it doesn't load pictures (thumbnails, avatars; Soranix shows
-    // covers itself) or ad and tracking requests: less memory, processor and network for music.
-    // (While its sign-in page is shown, everything loads as normal.)
-    const NOT_NEEDED = /doubleclick\.net|googlesyndication\.com|googleadservices\.com|google-analytics\.com|googletagmanager\.com|\/pagead\/|\/ptracking|\/api\/stats\/(ads|qoe|atr)|\/youtubei\/v1\/log_event|play\.google\.com\/log/;
-    // YouTube Music's service worker (a background script for offline use and notifications)
-    // would keep a page process of its own running (about 120 MB): not installed, and removed
-    ses.clearStorageData({ storages: ['serviceworkers'] }).catch(() => {});
-    ses.webRequest.onBeforeRequest((d, cb) => {
-      if (/^https:\/\/music\.youtube\.com\/sw\.js/.test(d.url)) return cb({ cancel: true });
-      if (ytm && !ytm.isDestroyed() && ytm.isVisible()) return cb({});
-      cb({ cancel: d.resourceType === 'image' || NOT_NEEDED.test(d.url) });
-    });
-    ses.webRequest.onBeforeSendHeaders((d, cb) => {
-      const h = d.requestHeaders;
-      for (const k of Object.keys(h)) if (/^sec-ch-ua/i.test(k)) delete h[k];
-      cb({ requestHeaders: h });
-    });
     ytm = new BrowserWindow({
       width: 1100, height: 760, show: false, title: 'Soranix - YouTube Music', icon: ICON, autoHideMenuBar: true,
-      webPreferences: { session: ses, preload: path.join(ROOT, 'ytm-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' },
+      webPreferences: { session: ses, contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, autoplayPolicy: 'no-user-gesture-required' },
     });
     ytm.on('close', e => { if (!quitting) { e.preventDefault(); ytm.hide(); } }); // closing just hides it
     ytm.webContents.on('will-prevent-unload', e => e.preventDefault()); // never "Leave site?"
@@ -715,76 +694,16 @@ app.whenReady().then(async () => {
     if (w.webContents.isLoading() || !w.webContents.getURL().startsWith(YTM_URL)) {
       await new Promise(res => { const t = setTimeout(res, 20000); w.webContents.once('did-finish-load', () => { clearTimeout(t); res(); }); });
     }
+    if (new URL(w.webContents.getURL()).origin !== new URL(YTM_URL).origin) throw new Error('Untrusted YouTube Music page');
     await w.webContents.executeJavaScript(YTM_BRIDGE);
     return w.webContents.executeJavaScript(`window.__sx.${fn}(...${JSON.stringify(Array.isArray(args) ? args : [])})`);
   });
 
-  // ---------------------------------------------------------------- Spotify web session
-  // Like spotifast's librespot session: a hidden Spotify web player (open.spotify.com) whose own
-  // internal requests (Pathfinder queries) read playlists, artists, albums and search without
-  // counting against the Web API's per-app limits. It shares the Spotify sign-in Soranix already
-  // has (the login pop-up's cookies); if there is none, "show" opens it to sign in once. Muted:
-  // it never plays. Its access stays inside that page (spw-preload.js).
-  let spw = null, spwIdle = null, spwFresh = false;
-  const SPW_URL = 'https://open.spotify.com/';
-  // Memory: the web player is a big page. It only answers questions, so while hidden it gets no
-  // pictures, fonts or video (and no DRM, see spw-preload.js), and after 5 minutes without a
-  // question it's closed; the next question opens it again (a few seconds, no Web API requests).
-  const SPW_IDLE = +process.env.SORANIX_SPW_IDLE || 5 * 60000;
-  const spwRest = () => { clearTimeout(spwIdle); spwIdle = setTimeout(() => { if (spw && !spw.isDestroyed() && !spw.isVisible()) { spw.destroy(); spw = null; } }, SPW_IDLE); };
-  function spwWindow() {
-    if (spw && !spw.isDestroyed()) return spw;
-    spw = new BrowserWindow({
-      width: 1100, height: 760, show: false, title: 'Soranix - Spotify (sign in)', icon: ICON, autoHideMenuBar: true, paintWhenInitiallyHidden: false,
-      webPreferences: { preload: path.join(ROOT, 'spw-preload.js'), contextIsolation: true, nodeIntegration: false, sandbox: true, backgroundThrottling: false, spellcheck: false },
-    });
-    spwFresh = true;
-    const wcId = spw.webContents.id;
-    spw.webContents.session.webRequest.onBeforeRequest({ urls: ['https://*/*'] }, (d, cb) => {
-      // (its service worker, a background script for offline use, would run as a process of its own)
-      if (/^https:\/\/open\.spotify\.com\/service-worker\.js/.test(d.url)) return cb({ cancel: true });
-      const mine = d.webContentsId === wcId && spw && !spw.isDestroyed() && !spw.isVisible();
-      cb({ cancel: mine && ['image', 'font', 'media'].includes(d.resourceType) });
-    });
-    spw.webContents.session.clearStorageData({ origin: 'https://open.spotify.com', storages: ['serviceworkers'] }).catch(() => {});
-    spw.webContents.setAudioMuted(true);
-    // a plain desktop Chrome: Spotify gives anything else its smaller mobile player
-    spw.webContents.setUserAgent(`Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/${process.versions.chrome.split('.')[0]}.0.0.0 Safari/537.36`);
-    spw.on('close', e => { if (!quitting) { e.preventDefault(); spw.hide(); } });
-    spw.webContents.setWindowOpenHandler(({ url }) => { openLink(url); return { action: 'deny' }; });
-    spw.loadURL(SPW_URL);
-    return spw;
-  }
-  app.on('before-quit', () => { try { if (spw && !spw.isDestroyed()) spw.destroy(); } catch {} });
-  trustedHandle('spw', async (_e, fn, args) => {
-    if (fn === 'stop') { if (spw && !spw.isDestroyed()) spw.destroy(); spw = null; return true; }
-    const w = spwWindow();
-    spwRest();
-    if (fn === 'show') { w.show(); w.focus(); return true; }
-    if (fn === 'hide') { w.hide(); return true; }
-    if (w.webContents.isLoading()) await new Promise(res => { const t = setTimeout(res, 20000); w.webContents.once('did-finish-load', () => { clearTimeout(t); res(); }); });
-    if (fn === 'status') {
-      // the page picks up its access with its own first requests, a few seconds after loading
-      const ask = () => w.webContents.executeJavaScript('window.__sxw ? __sxw.status() : null');
-      let st = await ask();
-      for (let i = 0; i < 16 && !st?.signedIn && !w.isDestroyed(); i++) { await new Promise(r => setTimeout(r, 500)); st = await ask(); }
-      return st;
-    }
-    if (fn === 'reload') { w.webContents.reload(); return true; }
-    if (fn === 'query') {
-      const [name, vars] = Array.isArray(args) ? args : [];
-      // opened again after resting: wait (up to 8 s) until the page has its access again
-      if (spwFresh) {
-        for (let i = 0; i < 16 && !w.isDestroyed(); i++) {
-          if ((await w.webContents.executeJavaScript('window.__sxw ? __sxw.status() : null').catch(() => null))?.signedIn) break;
-          await new Promise(r => setTimeout(r, 500));
-        }
-      }
-      spwFresh = false;
-      if (!/^[A-Za-z0-9]{1,60}$/.test(String(name))) throw new Error('bad query name');
-      return w.webContents.executeJavaScript(`__sxw.query(${JSON.stringify(String(name))}, ${JSON.stringify(vars || {})})`);
-    }
-    throw new Error('unknown Spotify web call');
+  // Internal Spotify session interception is not allowed in the hardened build.
+  trustedHandle('spw', async (_e, fn) => {
+    if (fn === 'status') return { signedIn: false };
+    if (fn === 'stop' || fn === 'hide') return true;
+    throw new Error('Internal Spotify web integration disabled pending supported OAuth replacement');
   });
 
   // ---------------------------------------------------------------- SoundCloud (test)
@@ -1049,7 +968,7 @@ app.whenReady().then(async () => {
       const w = await scWrite(method, u.href, c.oauth_token.value, body);
       r = { status: w.status, ok: w.status >= 200 && w.status < 300 }; text = w.text;
     } else {
-      try { r = await fetch(u, { method, headers, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) }); }
+      try { r = await fetch(u, { method, headers, redirect: 'error', body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) }); }
       catch { throw new Error('Could not connect to SoundCloud. Please retry.'); }
       text = await r.text();
     }
@@ -1103,25 +1022,7 @@ app.whenReady().then(async () => {
   }
   const SC_FN = {
     async signedIn() { return !!(await scCookies()).oauth_token; },
-    // your login, pasted from your own browser (Firefox / Chrome: the soundcloud.com cookie
-    // "oauth_token"), for when SoundCloud's sign-in refuses Soranix's built-in browser. Kept in the
-    // SoundCloud session like a sign-in there, and checked with SoundCloud right away.
-    async setLogin(value) {
-      let v = String(value || '').trim().replace(/^oauth_token\s*[=:]\s*/i, '').replace(/^["']|["']$/g, '');
-      if (!/^[\w.\-~+/=]{20,4096}$/.test(v)) throw new Error('That doesn\'t look like the oauth_token value. Copy only its Value.');
-      const exp = scTokenExp(v), ses = scSes();
-      const old = (await ses.cookies.get({ url: SC_WEB, name: 'oauth_token' }).catch(() => []))[0];
-      await ses.cookies.set({ url: SC_WEB, name: 'oauth_token', value: v, domain: '.soundcloud.com', path: '/', secure: true,
-        expirationDate: exp > Date.now() / 1000 ? exp : Math.floor(Date.now() / 1000) + 86400 });
-      try { const me = await scGet('/me'); return { name: me.username || me.full_name || '', handle: me.permalink ? '@' + me.permalink : '' }; }
-      catch (e) {
-        await ses.cookies.remove(SC_WEB, 'oauth_token').catch(() => {});
-        // (the login you had before stays)
-        if (old) await ses.cookies.set({ url: SC_WEB, name: 'oauth_token', value: old.value, domain: old.domain, path: old.path || '/', secure: true,
-          ...(old.expirationDate ? { expirationDate: old.expirationDate } : {}) }).catch(() => {});
-        throw new Error(/ran out|Sign in/.test(e.message) ? 'SoundCloud didn\'t accept that login (it may have run out): copy it again from your browser.' : e.message);
-      }
-    },
+    async setLogin() { throw new Error('Manual authentication token import is disabled'); },
     // a small question, to see whether SoundCloud answers again (after its human check)
     async ping() { await scGet('/search/tracks?q=a&limit=1'); return true; },
     async find(q, filter) {
@@ -1266,8 +1167,9 @@ app.whenReady().then(async () => {
   // short links (spotify.link, on.soundcloud.com) are followed to the real page (one request)
   trustedHandle('resolve-link', async (_e, url) => {
     const u = new URL(String(url));
-    if (!/^(spotify\.link|spotify\.app\.link|on\.soundcloud\.com)$/i.test(u.hostname)) throw new Error('not a short link');
-    const r = await fetch(u.href, { redirect: 'follow', headers: { 'user-agent': CHROME_UA } });
+    if (u.protocol !== 'https:' || u.username || u.password || u.port || !/^(spotify\.link|spotify\.app\.link|on\.soundcloud\.com)$/i.test(u.hostname)) throw new Error('not a secure short link');
+    const r = await fetch(u.href, { redirect: 'manual', signal: AbortSignal.timeout(10000), headers: { 'user-agent': CHROME_UA } });
+    if (r.status >= 300 && r.status < 400) { const dest = new URL(r.headers.get('location') || '', u); if (dest.protocol !== 'https:' || !['open.spotify.com','soundcloud.com','www.soundcloud.com'].includes(dest.hostname) || dest.username || dest.password || dest.port) throw new Error('Untrusted redirect'); return dest.href; }
     let to = r.url;
     if (/spotify\.(app\.)?link$/i.test(new URL(to).hostname)) to = ((await r.text()).match(/https:\/\/open\.spotify\.com\/[^"'\s<>\\?]+/) || [])[0] || to;
     return to;
@@ -1323,33 +1225,8 @@ app.whenReady().then(async () => {
   // Hardened fork: never monitor the system clipboard.
   trustedHandle('link-watch', () => false);
   trustedHandle('link-notify', () => false);
-  // Settings > Links > Open spotify: links in Soranix: Windows sends spotify: links (from Discord,
-  // browsers, the "Open in app" buttons) to Soranix instead of the Spotify app. What was there
-  // before is kept and put back when it's turned off. (The Spotify app takes them back each time
-  // it starts, so Soranix sets this again at each start while it's on.)
-  const SP_KEY = 'HKCU\\Software\\Classes\\spotify', SP_CMD = SP_KEY + '\\shell\\open\\command';
-  const SP_SAVE = path.join(app.getPath('userData'), 'spotify-links.json');
-  const reg = args => new Promise(res => execFile('reg', args, { windowsHide: true }, (err, out) => res(err ? null : String(out))));
-  const spCmdNow = async () => { const o = await reg(['query', SP_CMD, '/ve']); return o ? (o.match(/REG_(?:EXPAND_)?SZ\s+(.*)/) || [])[1]?.trim() || '' : ''; };
-  const spMine = () => `"${process.execPath}"${app.isPackaged ? '' : ` "${ROOT}"`} "%1"`;
-  trustedHandle('spotify-links', async (_e, on) => {
-    if (!IS_WIN) return { on: false, error: 'Windows only' };
-    const now = await spCmdNow(), mine = spMine();
-    if (on) {
-      if (now !== mine) {
-        if (now) fs.writeFileSync(SP_SAVE, JSON.stringify({ prev: now }));
-        await reg(['add', SP_KEY, '/v', 'URL Protocol', '/d', '', '/f']);
-        await reg(['add', SP_CMD, '/ve', '/d', mine, '/f']);
-      }
-      return { on: (await spCmdNow()) === mine };
-    }
-    if (now === mine) {
-      let prev = ''; try { prev = JSON.parse(fs.readFileSync(SP_SAVE, 'utf8')).prev || ''; } catch {}
-      if (prev) await reg(['add', SP_CMD, '/ve', '/d', prev, '/f']);
-      else await reg(['delete', SP_KEY, '/f']);
-    }
-    return { on: false };
-  });
+  // Do not change system-wide protocol registrations.
+  trustedHandle('spotify-links', async () => ({ on: false, error: 'Protocol takeover disabled' }));
 
   trustedHandle('scapi', async (_e, fn, args) => {
     if (!Object.hasOwn(SC_FN, fn)) throw new Error('unknown SoundCloud call');
