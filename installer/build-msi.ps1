@@ -1,6 +1,7 @@
 # Builds dist\Soranix-<version>.msi from release\Soranix (run "node build.js" first).
 # Needs WiX 3 in tools\wix3 (portable, no install).
 $ErrorActionPreference = 'Stop'
+throw 'Installer creation is quarantined pending independent runtime and installer verification.'
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $wix = Join-Path $root 'tools\wix3'
 $src = Join-Path $root 'release\Soranix'

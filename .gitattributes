@@ -4,3 +4,5 @@
 *.ico binary
 *.webp binary
 *.exe binary
+# Preserve exact publisher bytes for vendored dependency integrity checks.
+vendor/** -text

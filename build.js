@@ -1,6 +1,7 @@
 // Builds release\Soranix\Soranix.exe: a stand-alone copy of the app with its own name
 // and icon, then VMP-signs it with castLabs so Spotify plays in it.
 // Run:  node build.js        (needs: npm install, and a castLabs EVS account for signing)
+throw new Error('Release build quarantined pending isolated runtime and installer verification. Use the reviewed Sandbox test harness.');
 const fs = require('fs');
 const path = require('path');
 const { execFileSync } = require('child_process');

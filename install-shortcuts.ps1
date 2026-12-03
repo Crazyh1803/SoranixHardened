@@ -1,6 +1,7 @@
 # Creates "Soranix" shortcuts on the Desktop and in the Start menu with the Soranix icon.
 # Run it again if you move the folder. To pin: right-click the Start menu entry > Pin to taskbar
 # (or right-click the running Soranix button on the taskbar > Pin to taskbar).
+throw 'Host shortcut installation is not approved pending runtime verification.'
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 # prefer the packaged Soranix.exe (node build.js); fall back to the dev copy
 $exe = Join-Path $dir 'release\Soranix\Soranix.exe'

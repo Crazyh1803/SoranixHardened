@@ -3,6 +3,8 @@ browser never to cache, so every refresh picks up the newest files."""
 import http.server
 import os
 
+raise RuntimeError('Legacy unrestricted web server quarantined. Use the reviewed Electron server inside the isolated test environment.')
+
 os.chdir(os.path.dirname(os.path.abspath(__file__)))
 
 

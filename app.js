@@ -8,11 +8,13 @@ const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 let sessionToken = null;
+let sessionLastfm = null;
 localStorage.removeItem('spotamp.token');
+localStorage.removeItem('spotamp.lastfm');
 const LS = {
-  get(k, d) { if (k === 'token') return sessionToken ?? d; try { const v = localStorage.getItem('spotamp.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { if (k === 'token') { sessionToken = v; return; } localStorage.setItem('spotamp.' + k, JSON.stringify(v)); },
-  del(k) { if (k === 'token') sessionToken = null; localStorage.removeItem('spotamp.' + k); },
+  get(k, d) { if (k === 'token') return sessionToken ?? d; if (k === 'lastfm') return sessionLastfm ?? d; try { const v = localStorage.getItem('spotamp.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { if (k === 'token') { sessionToken = v; return; } if (k === 'lastfm') { sessionLastfm = v; return; } localStorage.setItem('spotamp.' + k, JSON.stringify(v)); },
+  del(k) { if (k === 'token') sessionToken = null; if (k === 'lastfm') sessionLastfm = null; localStorage.removeItem('spotamp.' + k); },
 };
 const REDIRECT = location.origin + location.pathname;
 const API = 'https://api.spotify.com/v1';
@@ -89,8 +91,10 @@ async function tokenRequest(params) {
   return tok;
 }
 async function exchangeCode(code, state) {
-  if (state !== sessionStorage.getItem('spotamp.state')) throw new Error('Login state mismatch, please try again.');
+  const expected = sessionStorage.getItem('spotamp.state');
+  if (!state || !expected || state !== expected || typeof code !== 'string' || !code) throw new Error('Login state mismatch, please try again.');
   const verifier = sessionStorage.getItem('spotamp.verifier');
+  if (!verifier || !/^[A-Za-z0-9_-]{43,128}$/.test(verifier)) throw new Error('Login verifier missing, please try again.');
   sessionStorage.removeItem('spotamp.verifier');
   sessionStorage.removeItem('spotamp.state');
   await tokenRequest({

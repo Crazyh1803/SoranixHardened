@@ -1,4 +1,6 @@
 @echo off
+echo Legacy browser launcher quarantined pending security verification.
+exit /b 1
 title Soranix server
 cd /d "%~dp0"
 echo Soranix is running at http://127.0.0.1:8888/

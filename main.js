@@ -491,6 +491,7 @@ app.whenReady().then(async () => {
   };
   trustedOn('layer-shape', (e, rects, fullscreen) => {
     if (!win || win.isDestroyed() || e.sender !== win.webContents || !Array.isArray(rects)) return;
+    if (rects.length > 256 || rects.some(r => !r || !['x','y','width','height'].every(k => Number.isSafeInteger(r[k]) && Math.abs(r[k]) <= 65536) || r.width < 0 || r.height < 0)) return;
     if (fullscreen && !layerVisible()) {
       win.webContents.send('fullscreen-exit');
       return;
@@ -723,7 +724,7 @@ app.whenReady().then(async () => {
     if (fn === 'read') return fs.readFileSync(path.join(SKIN_DIR, skinName(name)));
     if (fn === 'add') {
       const b = Buffer.from(bytes);
-      if (b.length > 20e6 || b.readUInt32LE(0) !== 0x04034b50) throw new Error('not a skin file (a .wsz is a ZIP)');
+      if (b.length < 4 || b.length > 20e6 || b.readUInt32LE(0) !== 0x04034b50) throw new Error('not a skin file (a .wsz is a ZIP)');
       fs.writeFileSync(path.join(SKIN_DIR, skinName(name)), b); return skinName(name);
     }
     if (fn === 'remove') { fs.rmSync(path.join(SKIN_DIR, skinName(name)), { force: true }); return true; }
@@ -825,9 +826,11 @@ app.whenReady().then(async () => {
       let buf = Buffer.alloc(0), done = false;
       const end = v => { if (!done) { done = true; res(v); } };
       sock.on('data', d => {
+        if (buf.length + d.length > 1024 * 1024) { sClose(); return; }
         buf = Buffer.concat([buf, d]);
         while (buf.length >= 8) {
           const op = buf.readInt32LE(0), len = buf.readInt32LE(4);
+          if (len < 0 || len > 1024 * 1024 - 8) { sClose(); return; }
           if (buf.length < 8 + len) break;
           let msg = null; try { msg = JSON.parse(buf.subarray(8, 8 + len).toString()); } catch {}
           buf = buf.subarray(8 + len);
@@ -836,10 +839,11 @@ app.whenReady().then(async () => {
           else if (op === 3) sock.write(dcFrame(4, msg));                              // ping -> pong
         }
       });
+      const sClose = () => { sock.destroy(); if (DC.sock === sock) dcClose(); end(false); };
       sock.on('error', () => { if (DC.sock === sock) dcClose(); end(false); });
       sock.on('close', () => { if (DC.sock === sock) dcClose(); end(false); });
       sock.write(dcFrame(0, { v: 1, client_id: appId }));
-      setTimeout(() => end(DC.ready), 5000);
+      setTimeout(() => { if (!done) sClose(); }, 5000);
     });
   }
   trustedHandle('discord', async (_e, appId, activity) => {
@@ -953,6 +957,7 @@ app.whenReady().then(async () => {
   };
   trustedOn('player-rect', (_e, r) => {
     if (!r || !host || host.isDestroyed()) return;
+    if (!['x','y','w','h'].every(k => Number.isFinite(r[k]) && Math.abs(r[k]) <= 65536) || r.w < 1 || r.h < 1) return;
     player = r;
     const ob = win.getBounds();
     const b = { x: Math.round(ob.x + r.x), y: Math.round(ob.y + r.y), width: Math.max(1, Math.round(r.w)), height: Math.max(1, Math.round(r.h)) };

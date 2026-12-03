@@ -1,0 +1,27 @@
+'use strict';
+const vm = require('node:vm');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const source = fs.readFileSync(require('node:path').join(__dirname, '../app.js'), 'utf8');
+const exchange = source.slice(source.indexOf('async function exchangeCode('), source.indexOf('let refreshing = null;'));
+const store = new Map(); let requests = 0;
+const ctx = { sessionStorage: {getItem:k=>store.get(k)??null,removeItem:k=>store.delete(k)},LS:{get:()=> 'test-client'},REDIRECT:'http://127.0.0.1:8888/',tokenRequest:async()=>requests++ };
+vm.createContext(ctx); vm.runInContext(exchange + '\nthis.exchangeCode = exchangeCode;',ctx);
+(async () => {
+  await assert.rejects(() => ctx.exchangeCode('code',null), /state mismatch/);
+  store.set('spotamp.state','expected');
+  await assert.rejects(() => ctx.exchangeCode('code','forged'), /state mismatch/);
+  await assert.rejects(() => ctx.exchangeCode('code','expected'), /verifier missing/);
+  assert.equal(requests,0);
+  store.set('spotamp.verifier','a'.repeat(86));
+  await ctx.exchangeCode('code','expected');
+  assert.equal(requests,1); assert.equal(store.size,0);
+  await assert.rejects(() => ctx.exchangeCode('code','expected'), /state mismatch/);
+  const persisted = new Map([['spotamp.token','old-token'],['spotamp.lastfm','old-secret']]);
+  const storage = {getItem:k=>persisted.get(k)??null,setItem:(k,v)=>persisted.set(k,v),removeItem:k=>persisted.delete(k)};
+  const storageSource=source.slice(source.indexOf('let sessionToken'),source.indexOf('const REDIRECT'));
+  const sc={localStorage:storage}; vm.createContext(sc); vm.runInContext(storageSource+'\nthis.LS=LS;',sc);
+  sc.LS.set('token',{access:'secret'}); sc.LS.set('lastfm',{sk:'secret',secret:'secret'});
+  assert.equal(persisted.size,0); assert.equal(sc.LS.get('token').access,'secret');
+  console.log('OAuth missing state, forged state, missing verifier, valid exchange, replay and memory-only credentials passed.');
+})().catch(e=>{console.error(e);process.exitCode=1;});
