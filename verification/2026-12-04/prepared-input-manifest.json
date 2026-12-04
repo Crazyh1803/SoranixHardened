@@ -1,0 +1,642 @@
+[
+  {
+    "path": "baseline-app.js",
+    "sha256": "7481EF93B10DFED2BB714931D94053E19BB9E69F8D8A81B608A833B354DDB113"
+  },
+  {
+    "path": "build-candidate.ps1",
+    "sha256": "0112A1A26318A133B0A52D54F00CF1D58197BF327DFE03C6349620BF43E7C0E9"
+  },
+  {
+    "path": "evs-provenance.json",
+    "sha256": "4D882D8154054B759182F78E5050CE72C3C3F1090CCB42E7B8DC022C67579422"
+  },
+  {
+    "path": "evs-startup.ps1",
+    "sha256": "B65AE140594864BC6F3FEB5B0BDAFC90BB88772377A6AB2DB05D56F36B6CC5BD"
+  },
+  {
+    "path": "installer-final.ps1",
+    "sha256": "080BBD1D74F44C90C3D68AEF77DE6CE009B0869A2AFB3D97E4CE8C23192F37ED"
+  },
+  {
+    "path": "installer-probe.ps1",
+    "sha256": "95203A77ED1BF2E952E6738AED89A4773F53E8B01DCCB07A99A2BA32BBAF7737"
+  },
+  {
+    "path": "launch-trace-app.ps1",
+    "sha256": "CD01B439AE3D361659BFD62E88902BED211CB53580B33646C003D1B090452A95"
+  },
+  {
+    "path": "online-startup.ps1",
+    "sha256": "4FB34E52A708B566AB793EA1E3D2F8D3A14053D196DB55EAD8E675F0CB15FA2C"
+  },
+  {
+    "path": "provenance.json",
+    "sha256": "540B82102A618B1218AFBAF5E1D2E3998816D0C10F7AA77D2B8BCB2A41B662CB"
+  },
+  {
+    "path": "review-registry-trace.ps1",
+    "sha256": "D021FF785D3A672AC9D8BCD9358575838EC7B41EECAD304424851CCC9ABC8D33"
+  },
+  {
+    "path": "startup.ps1",
+    "sha256": "9974F7DCBA48A606557D217E12F79BCA2DE206F8B5AA7AFF96C1E4E3C767713B"
+  },
+  {
+    "path": "trace-app.ps1",
+    "sha256": "79D5A8EC227F2B75FEFEF370061EFAEB571291DA5A3ED2E0B38692729363521A"
+  },
+  {
+    "path": "trace-entry.cjs",
+    "sha256": "C2DD577FAF527B7BA4BC75E18BA761C9DF28CE83A4973DB88D626F5710E59A56"
+  },
+  {
+    "path": "trace-final-startup.ps1",
+    "sha256": "8283DC9BAA3DB9DD16C56013BFD6198283EBF36A65B8601A68561361B484B31C"
+  },
+  {
+    "path": "trace-startup.ps1",
+    "sha256": "31742EFC5245CC022F59AA5A71FD84BE379E807FBEF52AE9722AA34F172A7F82"
+  },
+  {
+    "path": "verify-candidate.ps1",
+    "sha256": "276483FC74B3311F586DF04BBA1B61DFAF25D1738B93F275F7F3A599B1A0FC05"
+  },
+  {
+    "path": "verify-runtime.ps1",
+    "sha256": "F7ECCC02118F93C6F33FFF9F520818B80483365CCB0A0A6F6924E5B32FD6C9CC"
+  },
+  {
+    "path": "evs-wheels\\altgraph-0.17.5-py2.py3-none-any.whl",
+    "sha256": "F3A22400BCE1B0C701683820AC4F3B159CD301ACAB067C51C653E06961600597"
+  },
+  {
+    "path": "evs-wheels\\boto3-1.44.18-py3-none-any.whl",
+    "sha256": "F5A718E7A500DBBAA4A229D64F60F3251F66B1D7923EAFC7943AC35FFD156797"
+  },
+  {
+    "path": "evs-wheels\\botocore-1.44.18-py3-none-any.whl",
+    "sha256": "300BC45095E810C5D915CEFACDD6EA9EF786FE566AA4E221BF0449B4E0E95076"
+  },
+  {
+    "path": "evs-wheels\\castlabs_evs-1.3.3-py3-none-any.whl",
+    "sha256": "80CADB80AC96138C0339B6F43FBFEB63CD8E9A66A14F070DBBA513C1F5BDEFAA"
+  },
+  {
+    "path": "evs-wheels\\certifi-2026.11.20-py3-none-any.whl",
+    "sha256": "7422DF25243767B9877031A2248CB14D09DDAC9BEEE846F4CEF3D5C9191D488F"
+  },
+  {
+    "path": "evs-wheels\\cffi-2.1.1-cp313-cp313-win_amd64.whl",
+    "sha256": "1AA5645C30469B09530C4EBCA77EBF8F17618293C58F8549CB1A543A50236E7D"
+  },
+  {
+    "path": "evs-wheels\\charset_normalizer-3.5.3-cp313-cp313-win_amd64.whl",
+    "sha256": "CB18428AF7399E0A6F7E3B45F110D57A1A47CF07FD4B3CE50E2366D99A38959A"
+  },
+  {
+    "path": "evs-wheels\\cryptography-51.0.0-cp311-abi3-win_amd64.whl",
+    "sha256": "2BA0FF8BCDC3F3DA7440568AE98EBD9CA66047FFC0D9D690B4CAF9FAA9D8154F"
+  },
+  {
+    "path": "evs-wheels\\idna-3.20-py3-none-any.whl",
+    "sha256": "AB7AE7122974553370F0BDB919E1A960B2CD1BC1EF0276416D896DB81C14582C"
+  },
+  {
+    "path": "evs-wheels\\jmespath-1.1.0-py3-none-any.whl",
+    "sha256": "A5663118DE4908C91729BEA0ACADCA56526EB2698E83DE10CD116AE0F4E97C64"
+  },
+  {
+    "path": "evs-wheels\\macholib-1.16.4-py2.py3-none-any.whl",
+    "sha256": "DA1A3FA8266E30F0CE7E97C6A54EEFAAE8EDD1E5F86F3EB8B95457CAE90265EA"
+  },
+  {
+    "path": "evs-wheels\\pycparser-3.12-py3-none-any.whl",
+    "sha256": "A076F3F489B39B43ED13563A1DAFE42447445BEC2E294154EC5C57FCDDA4C85E"
+  },
+  {
+    "path": "evs-wheels\\python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+    "sha256": "A8B2BC7BFFAE282281C8140A97D3AA9C14DA0B136DFE83F850EEA9A5F7470427"
+  },
+  {
+    "path": "evs-wheels\\requests-2.34.2-py3-none-any.whl",
+    "sha256": "2A0D60C172F83AC6AB31E4554906C0F3B3588D37B5CB939B1C061F4907E278E0"
+  },
+  {
+    "path": "evs-wheels\\s3transfer-0.19.3-py3-none-any.whl",
+    "sha256": "24EB7535804306355E31C952A90022BF5B2F9D760F9A11062C7493A217C08553"
+  },
+  {
+    "path": "evs-wheels\\six-1.17.0-py2.py3-none-any.whl",
+    "sha256": "4721F391ED90541FDDACAB5ACF947AA0D3DC7D27B2E1E8EDA2BE8970586C3274"
+  },
+  {
+    "path": "evs-wheels\\urllib3-2.8.0-py3-none-any.whl",
+    "sha256": "0CF3CAE568D36AA9576B28DFB35F11328F1CB974CA7647D9475EBB86C75AC6E3"
+  },
+  {
+    "path": "packages\\_babel_runtime-7.29.15.tgz",
+    "sha256": "CBFE6A216FF9FFEFC17E0C47DA4E9DC73A2CACFCC92C2B3AC244AC29F18213F3"
+  },
+  {
+    "path": "packages\\_electron_get-5.1.0.tgz",
+    "sha256": "BDAEDAEEC759D5B41A20E4D3AE930A86F0406ECF07F28777D8C3C1E9C62182BF"
+  },
+  {
+    "path": "packages\\_electron-internal_extract-zip-1.0.8.tgz",
+    "sha256": "1F4102071C8AECECAECD240AD31B916EBB7CB03692B8A55C35484AB507633D81"
+  },
+  {
+    "path": "packages\\_malept_cross-spawn-promise-1.1.1.tgz",
+    "sha256": "093BBE11F38E772413437783EDF163611146EEBA00971173212717460586F3ED"
+  },
+  {
+    "path": "packages\\_types_node-24.19.2.tgz",
+    "sha256": "E01CC90BDAFB14295F15A8DFBCDDD37834250E9DFAB4763FF686FB751915D9CE"
+  },
+  {
+    "path": "packages\\babel-runtime-6.26.0.tgz",
+    "sha256": "14D2488946744B70C47999B48B1989AA3B85D828181B3C61F35818BE9033946B"
+  },
+  {
+    "path": "packages\\butterchurn-2.6.7.tgz",
+    "sha256": "0212618A871DF3980C03CF6E03B34D0026FD7230E0320B4DE5CDB472454C0EB0"
+  },
+  {
+    "path": "packages\\butterchurn-presets-2.4.7.tgz",
+    "sha256": "D9C067B354E4ED87B3A1DACE1DC59C9D64E6A99300A82D5FA086F696E35204A7"
+  },
+  {
+    "path": "packages\\core-js-2.6.12.tgz",
+    "sha256": "872FF3C544C43364A0A1B4C541E7AB990F4D1DBCC0101EF07D6DA90BA3E4AA45"
+  },
+  {
+    "path": "packages\\cross-spawn-7.1.0.tgz",
+    "sha256": "45F2ECC5C1000C8043132B2B69FEDE0148A67D90FF07CE3EAC8DA7C74C2D3AA2"
+  },
+  {
+    "path": "packages\\cross-spawn-windows-exe-1.2.0.tgz",
+    "sha256": "02F92C641C7DBD8DF305D65EE01AFC5F06CCA1F29D40BFE75C373DA1310DB7B8"
+  },
+  {
+    "path": "packages\\debug-4.4.3.tgz",
+    "sha256": "89C1AC9C946EE8905A875837114528E97EEAE35E03BE3190584B2216AF43E4A7"
+  },
+  {
+    "path": "packages\\ecma-proposal-math-extensions-0.0.2.tgz",
+    "sha256": "8AB8DA72AC58F07EA533DF07FA1C755590F50095D3D8BCB201A68347E7A3EA1C"
+  },
+  {
+    "path": "packages\\electron-source.tgz",
+    "sha256": "E4DE16C12C6D6F3344B0EB5970CF9D08AF4F80FAEB314D6AEB3C8D4BEA80C025"
+  },
+  {
+    "path": "packages\\env-paths-3.0.0.tgz",
+    "sha256": "A8E2AAD7F6CA2BC85381AD33D0781DD84A311E6F3D0004C108860A801E00A7C8"
+  },
+  {
+    "path": "packages\\graceful-fs-4.2.12.tgz",
+    "sha256": "4CE49E6DF444E0E984000530452B68DAE551D7F9AEFE832DC6FBFBF583B0CC6A"
+  },
+  {
+    "path": "packages\\hls.js-1.7.4.tgz",
+    "sha256": "E4AB3D5D13F7CCA9EF241D098F39686E19FD451831BA07DC9943482FD5FF75C7"
+  },
+  {
+    "path": "packages\\is-docker-2.2.1.tgz",
+    "sha256": "4816D000F42FB8BBE0EBA6BA9A233174E1C8B806E1863AE4121E9BC536EB41AC"
+  },
+  {
+    "path": "packages\\is-wsl-2.2.0.tgz",
+    "sha256": "8C79CC7A7F393FBDC802A52F9C2CFEA9E2D5630584C570E5C10028C252657438"
+  },
+  {
+    "path": "packages\\isexe-2.0.0.tgz",
+    "sha256": "47CFE872E088E28C53B736FEF305324B57CC1CFC9F72A9B0F769F92731CB8359"
+  },
+  {
+    "path": "packages\\lodash-4.18.1.tgz",
+    "sha256": "696942C2A488C9D7428E9CA5F12CCF03B52DE01DCDBFE4D4751D392F0491AE16"
+  },
+  {
+    "path": "packages\\ms-2.1.3.tgz",
+    "sha256": "F6616E15E530ED552F9DAA2D3CE71963947C6BC7C98C9B64FD3E673FD02622C6"
+  },
+  {
+    "path": "packages\\path-key-3.1.1.tgz",
+    "sha256": "4B8999ACB914830EDCD3C5B8FEC632B32C6BC759AC3EDC86336F5A9E08BA7B92"
+  },
+  {
+    "path": "packages\\progress-2.0.3.tgz",
+    "sha256": "701865E18FF6C0E3BA778756DDEF8DB1DC05C00A901BABE57BC7A0A7E0E82AA4"
+  },
+  {
+    "path": "packages\\rcedit-5.0.2.tgz",
+    "sha256": "39E3949EA1F187005043FC13ACC31EB23887119ED1E4FF8CDB2D202C4A31ED73"
+  },
+  {
+    "path": "packages\\regenerator-runtime-0.11.1.tgz",
+    "sha256": "CDD8985B84B3B6B08FE5DCB39B9506D70DDDDFFDA9F9D703DD33534C60BC373B"
+  },
+  {
+    "path": "packages\\semver-7.8.6.tgz",
+    "sha256": "C6584C324E8B1E5D0403C6C16EE2B25DD61567C13F0449A58820350C21CD71BF"
+  },
+  {
+    "path": "packages\\shebang-command-2.0.0.tgz",
+    "sha256": "9ACBA5BD18A51E9CDF5898380E4DF63F803E1844DEF64AE1A46F88CFF86D556E"
+  },
+  {
+    "path": "packages\\shebang-regex-3.0.0.tgz",
+    "sha256": "FEDBABAA6DB26C6BE0183F82777DFA852D59A62F8885DE93BD32EBC28758958F"
+  },
+  {
+    "path": "packages\\sumchecker-3.0.1.tgz",
+    "sha256": "6756F3005B33A71933A803B3CD072FAFD7F4EBA50A837E54FC68527C75FFDD08"
+  },
+  {
+    "path": "packages\\undici-7.30.2.tgz",
+    "sha256": "2BF5B1C41724614729CB383F22C64506B6665869D385DE862752C33763FCCE1B"
+  },
+  {
+    "path": "packages\\undici-types-7.24.6.tgz",
+    "sha256": "2ABF595A86B87DD22951218848EC4AD89C018DB0E656716DC04B8B2F9290A0F4"
+  },
+  {
+    "path": "packages\\which-2.0.2.tgz",
+    "sha256": "A13ADF5FDDEB769655EDCE551E81FBB11904B9C9BE76D95E41DA8C4C499D4EDC"
+  },
+  {
+    "path": "runtime\\electron-checksums.json",
+    "sha256": "93B3A3C9F25ED7370D46194CB9D97FF4FC795F89B87A75C81CF7FC6BF7F2FBEB"
+  },
+  {
+    "path": "runtime\\electron-v45.2.1+wvcus-win32-x64.zip",
+    "sha256": "A17F87A95A62E8F336D6FA18E57B9BC83D513B02211E4E5771A45CFD7482740E"
+  },
+  {
+    "path": "runtime\\MSERT.exe",
+    "sha256": "26926B56126E901E944C69BA87BAF226ADCBF731FA2AFEF89851E2DB347DE279"
+  },
+  {
+    "path": "runtime\\node-SHASUMS256.txt",
+    "sha256": "1E812945DEE26C3E4CA41A8C0B582668FF2401BA0AE727A122300C0E8514EDB0"
+  },
+  {
+    "path": "runtime\\node-v24.15.0-win-x64.zip",
+    "sha256": "CC5149EABD53779CE1E7BDC5401643622D0C7E6800ADE18928A767E940BB0E62"
+  },
+  {
+    "path": "runtime\\ProcessMonitor.zip",
+    "sha256": "97330813853E0E514A11EE16A47D4C6FE90148FAE834649839AFB30487CC8B0B"
+  },
+  {
+    "path": "runtime\\python-3.13.17-embed-amd64.zip",
+    "sha256": "9E35319BFFEDAB8B36AD44D8F377CB4F1733BCEC257A0B6D04D94F01486DDB38"
+  },
+  {
+    "path": "runtime\\wix314-binaries.zip",
+    "sha256": "6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31"
+  },
+  {
+    "path": "source\\.gitattributes",
+    "sha256": "1FA304E21C6A594478C6292925C908F27ED0CE60F135524E7C62BA6355475360"
+  },
+  {
+    "path": "source\\.gitignore",
+    "sha256": "734E2DE5940ED6C920A9074D16D323A73EBA3AFA106E636FDFC4A3AAF4FD7849"
+  },
+  {
+    "path": "source\\app.js",
+    "sha256": "653358BB20AC3662F84E71CBFAEF3AC11224DA17DC5FFCB3F2D9BD700D1C85E1"
+  },
+  {
+    "path": "source\\build.js",
+    "sha256": "A558BE74630E4DBE04D547D802096AFAE99B617E5EF7DE15B6D30308A6284FF9"
+  },
+  {
+    "path": "source\\electron-builder.yml",
+    "sha256": "A6F7A8C8A29A150B1B4EE543411769C2C2E61F283605E825E6F1E63DB00C4672"
+  },
+  {
+    "path": "source\\eq-frame.js",
+    "sha256": "28304E445DA842143AA50BA8F0E3191DEF70125EDC019E07D393CE317AEA92EB"
+  },
+  {
+    "path": "source\\index.html",
+    "sha256": "61AB5DC2048A3431020C4A1F3F128301B3B7D627388EDBF0C4689C49D501C5B7"
+  },
+  {
+    "path": "source\\install-shortcuts.ps1",
+    "sha256": "364147EE627BF6CF15081A864D736FF5CFBB4008ABF8A5D70CFB8EAECC45AD62"
+  },
+  {
+    "path": "source\\main.js",
+    "sha256": "55FD32EB759B66CA988A066661315565E6E56425550521A3E6B0D327C4CA154B"
+  },
+  {
+    "path": "source\\manifest.json",
+    "sha256": "5C9DE2DF95915F5C5C999CAAB1B26B2CFCF15E7A0FACA7FE31EF8D0723FF0655"
+  },
+  {
+    "path": "source\\NEXT-UPDATE.md",
+    "sha256": "BCFDCA26DFAF21ECF09F10FC95A0D482EF75F703DDFC5B3779C8CD9CD3C57F3B"
+  },
+  {
+    "path": "source\\notes.md",
+    "sha256": "197E111F3F0FE40ED8184F333CAF5B16450CF1F4DBC4257EBF3C312DBB7C1C11"
+  },
+  {
+    "path": "source\\package-lock.json",
+    "sha256": "D7C3236118817ED7A207EAEC2750E60D496F5F692EC296494929936A9EAED2F9"
+  },
+  {
+    "path": "source\\package.json",
+    "sha256": "F55A805404F79EA364BB34EE0A8BF6493042DAF0743CC0422895B32A8C88CC6F"
+  },
+  {
+    "path": "source\\preload.js",
+    "sha256": "EAD1D3F9974CA7E91E028668394DDD5920D1E8529F0FD54359FE0D883E94C70A"
+  },
+  {
+    "path": "source\\publish.ps1",
+    "sha256": "4C2A6BE9F4890E347BD0C2975B45EA7F457999E6F695824AA62A9F0FFB5516FE"
+  },
+  {
+    "path": "source\\README.md",
+    "sha256": "60368501B2A6684532572E60624063B53B6411173599E5E981A3CFD4763F8159"
+  },
+  {
+    "path": "source\\RELEASE-MAC-LINUX.md",
+    "sha256": "F5D7280929AD8E1D4B403EE06471D00FD0AE39F1ACB28BD6F02B65200FBEB62A"
+  },
+  {
+    "path": "source\\SECURITY-REVIEW.md",
+    "sha256": "516C819349063C3BC9C3B621ADD01552990AA4B2BCF59C37EEC3D98A7BD91EFE"
+  },
+  {
+    "path": "source\\server.py",
+    "sha256": "5CB0B4C3166755EE4F8B808D2417D794AF83C6849394A07A96883D55227B8262"
+  },
+  {
+    "path": "source\\skin.js",
+    "sha256": "8475A6693107313D027F814EE6947B322DF6A8E4FFE0E02A8491ED05513E1176"
+  },
+  {
+    "path": "source\\Soranix.vbs",
+    "sha256": "529C32E822668A9B27F32193857FD260A8E3736E84D4618115D138F40CDB9EE0"
+  },
+  {
+    "path": "source\\start.bat",
+    "sha256": "EB307C10A19B38D4E05AF48BE11882D38CC443864A640C164C3AF1BE2B39FEDD"
+  },
+  {
+    "path": "source\\stop-server.bat",
+    "sha256": "F5390341B988BB67B557B5329A6F269867D9B69BFB1A111E54D5DB98A0171EF2"
+  },
+  {
+    "path": "source\\style.css",
+    "sha256": "7CF5D73BCD40DAF3EAB8D82EA31BB1E5128CDCD16213F22A8BCDF15BD6198E11"
+  },
+  {
+    "path": "source\\VERIFICATION.md",
+    "sha256": "F9AA19FB82AF9CA7EBB9401ABAF76C3107ADEAC8EE592493F55F2BA90BE9E1CB"
+  },
+  {
+    "path": "source\\versions.js",
+    "sha256": "2710F9843799E27ED8A533B64977AA22363AECA5423382917B465457D46815F2"
+  },
+  {
+    "path": "source\\ytm-bridge.js",
+    "sha256": "C9964FCF887EE8AF87C9D0DAFC45CA3AB80E5A38589C01335F9007FD174AC6C0"
+  },
+  {
+    "path": "source\\ytm.js",
+    "sha256": "4BE0CFB37C239C1E33AC0A9D0E3FDAE3D8F88B27ADB57BB29F6E472EE3B93220"
+  },
+  {
+    "path": "source\\.github\\release-mac-linux-section.md",
+    "sha256": "6BF41BFD35EB7232C4BDACEAD667CE03A7B9D828565E0FB22771593BA359D867"
+  },
+  {
+    "path": "source\\docs\\screenshots\\mixed-playlist.png",
+    "sha256": "3BFA0D4A317C4FD02D996FAC682E625A71DC4600D0406A5F8F558CF9A370F373"
+  },
+  {
+    "path": "source\\docs\\screenshots\\soundcloud-discover.png",
+    "sha256": "F1F15E62F20D4B83A4C3C3BF163F9A7D500CDDE1670BF274EBDEDF2592093593"
+  },
+  {
+    "path": "source\\docs\\screenshots\\soundcloud-player.png",
+    "sha256": "4BF7B37AB08AB47725F3C187DF66002F50600A7B1616FB499EC55AD8695FD9DF"
+  },
+  {
+    "path": "source\\docs\\screenshots\\spotify.webp",
+    "sha256": "8BEDA44D2EAAD3B6DD1FC9ADC6AC3B7C5ED081981EEB619862AD41ED376D3F58"
+  },
+  {
+    "path": "source\\docs\\screenshots\\youtube-music.webp",
+    "sha256": "190B9F254C0355A887F4D7515991192FF3D3A2BCB30FA608168D4920BCBFF468"
+  },
+  {
+    "path": "source\\helpers\\balance.cs",
+    "sha256": "E775EBF759AA4D4826C2737E7517235E5FC76967DD2448A94287DD91D26B95C0"
+  },
+  {
+    "path": "source\\icons\\badge-source.webp",
+    "sha256": "B722EF8DE91B8C0709F7FCCC5AA8E69F68D37C9AC15D113671814D660AABFF8B"
+  },
+  {
+    "path": "source\\icons\\badge.png",
+    "sha256": "0DE2402D351AFE7807FC1506BB63B84DF1C150152DA00F143D35121CCF2A85E6"
+  },
+  {
+    "path": "source\\icons\\discord-sc.png",
+    "sha256": "9D831C26565F8BCAE272FE932B6BB2E06AC0D238906524E802DF82FDC7636BD7"
+  },
+  {
+    "path": "source\\icons\\discord-spotify.png",
+    "sha256": "BB6C5CBADEE4FCF0D05E925A38CA895A478C460FF8BA44B7AA26190AC556AA9D"
+  },
+  {
+    "path": "source\\icons\\discord-ytm.png",
+    "sha256": "0DAE50D5CB6C8AAC8E6DE22CA2239D011C66DC42C5749035A9F1FF78FDAB389A"
+  },
+  {
+    "path": "source\\icons\\icon-192.png",
+    "sha256": "573DBE2EF5E8306EE6BBB45BA90DFE28EF97E6F4EE1CF088DF2CF8B35C5D46EF"
+  },
+  {
+    "path": "source\\icons\\icon-32.png",
+    "sha256": "AB7470B4560D73F8DDACA25E51D77E27ED9195DE62A451A763FBAE9A89F4A387"
+  },
+  {
+    "path": "source\\icons\\icon-512.png",
+    "sha256": "2935EA128B1BAE3BCF472DE70166B42BA9266CB88D598011DCCEA4B8E7B7546F"
+  },
+  {
+    "path": "source\\icons\\icon-64.png",
+    "sha256": "BDB28543674EDF66207A84EE22A0D92EAC77CF1C1A2D35A1B39D2B22CB97A4BB"
+  },
+  {
+    "path": "source\\icons\\logo-source.webp",
+    "sha256": "AB1008D1933BC664779DEE2656C5BEAAB47E7F6CA90DF1E6002BFF097DCE8469"
+  },
+  {
+    "path": "source\\icons\\make-badge.ps1",
+    "sha256": "ED9A517F85B35EC75FD265A2956AAE2DF274FBEDFED374E6860D37E8BB2C4236"
+  },
+  {
+    "path": "source\\icons\\make-icons.ps1",
+    "sha256": "583CA7A3AC8D5B1D21FEC40F7F90A6D42C536B233424C6906E4B4ED632754527"
+  },
+  {
+    "path": "source\\icons\\soranix.ico",
+    "sha256": "37E32DC9FC8CD5D00B3B0F38672F1C430B65362DA71770EB7F838E50012B4590"
+  },
+  {
+    "path": "source\\installer\\build-msi.ps1",
+    "sha256": "ABD43429BDDDEEDBEB5F21D29D023CC7B39BFC59CADB1378E3D36A3E10C220E7"
+  },
+  {
+    "path": "source\\installer\\License.rtf",
+    "sha256": "005A9A5F3D9BCFD7784AB36619FCBEC13F0B3A2D1A30DDD7895DED3E51320AB0"
+  },
+  {
+    "path": "source\\installer\\prepare-files.ps1",
+    "sha256": "D93DEB523A1C593538966D5E148BC639F9E917F51ABB03059E5A8BA334450FA8"
+  },
+  {
+    "path": "source\\installer\\Soranix.wxs",
+    "sha256": "137A1E7FCD500A46D3D49647759CBAC5DBDE69176A54093AC2BF34F6AA8E8A78"
+  },
+  {
+    "path": "source\\scripts\\assemble-reviewed.ps1",
+    "sha256": "B3413111435E2FD896F9FC66E0114FE54945CBC33941BF469B1203A93718C2D7"
+  },
+  {
+    "path": "source\\scripts\\evs-inputs.json",
+    "sha256": "4D882D8154054B759182F78E5050CE72C3C3F1090CCB42E7B8DC022C67579422"
+  },
+  {
+    "path": "source\\scripts\\prepare-sandbox-inputs.ps1",
+    "sha256": "F2AAE202E9A1BBAFD506CC744FE67082F0AAC90BF5DEFFFC6977258ABFD4A6AD"
+  },
+  {
+    "path": "source\\scripts\\prepare-validation-inputs.ps1",
+    "sha256": "9B7DE7336DCD7285062E0B05DF2ACBE7FE98E38A72C7A33D2C051923B4424228"
+  },
+  {
+    "path": "source\\scripts\\runtime-file-hashes.json",
+    "sha256": "417D06B35158633B9C826DEFB2D13E8A90FFFFBB9E9722BD35CD90162B557790"
+  },
+  {
+    "path": "source\\scripts\\sandbox-source-files.json",
+    "sha256": "AD1B78DF849D23A671C2B397C09EE3986B8E10EF523CE4DCCC5D6380FA1047BC"
+  },
+  {
+    "path": "source\\scripts\\test-evs-account.ps1",
+    "sha256": "AB0D84E4676C78D222521EE0CF30449ED717D1FB2DC8D80488BA5D4B0D01AD28"
+  },
+  {
+    "path": "source\\scripts\\test-evs-sandbox.ps1",
+    "sha256": "B65AE140594864BC6F3FEB5B0BDAFC90BB88772377A6AB2DB05D56F36B6CC5BD"
+  },
+  {
+    "path": "source\\scripts\\test-online-sandbox.ps1",
+    "sha256": "94A66FC092B5D002F7FCF28BAAA69A002FB2A613B9621D48C055D780532012E3"
+  },
+  {
+    "path": "source\\scripts\\test-sandbox.ps1",
+    "sha256": "9974F7DCBA48A606557D217E12F79BCA2DE206F8B5AA7AFF96C1E4E3C767713B"
+  },
+  {
+    "path": "source\\scripts\\vmp-sign.js",
+    "sha256": "412B4801B072CFCA9290B6716F2158DFDEA496E9E0FD4466DBE5AEBBB60A668C"
+  },
+  {
+    "path": "source\\tests\\auth-security.cjs",
+    "sha256": "153D1911D7B2CADC689135A502E9E4609891928D3598C17AE3AB1E13538DBECF"
+  },
+  {
+    "path": "source\\tests\\installer-final.ps1",
+    "sha256": "9E24CC7D5D68118A8129ECA2FD8378B9F17253DE7F346C82A472CC7DB2B9DD88"
+  },
+  {
+    "path": "source\\tests\\installer-isolated.ps1",
+    "sha256": "45900601E62E5FE18B42A2BB613B6546B43754FAC979EC51FF1ACA7A72759EA3"
+  },
+  {
+    "path": "source\\tests\\online-observer.cjs",
+    "sha256": "CA1DD88A1FC97DDEFEDCF0BFE2ADFE8E46C0E02BC618324AE644C9B516867CB3"
+  },
+  {
+    "path": "source\\tests\\playback-device.cjs",
+    "sha256": "AA5662A53CE1310A02883B8B4940C76164386179FA4E3293C2080A5605663888"
+  },
+  {
+    "path": "source\\tests\\playback-fault.cjs",
+    "sha256": "1AD36A95FD4622864E227B77969FA944A083337EC79F8D2286EE25D3406793B7"
+  },
+  {
+    "path": "source\\tests\\prepare-installer-validation.ps1",
+    "sha256": "D3628FA269A94E8A2ACAC563EA6D04EB962FBD6B670C923CFB31C7B4BEFE3970"
+  },
+  {
+    "path": "source\\tests\\runtime-isolated.cjs",
+    "sha256": "12B4B91CD379EC1C99F9CD9F685679AF75D99D924FDCA5502EA7277A3D9FEA96"
+  },
+  {
+    "path": "source\\tests\\security-static.cjs",
+    "sha256": "9A0FF7DC3BB562C97012D5D81A5268EA6534AF068B47AFEAA801F40A967CCFA2"
+  },
+  {
+    "path": "source\\tests\\skin-security.cjs",
+    "sha256": "34852E034F66BAC382B8B0B9861724C69E91DD71BF188428AD3AD516FB990F4A"
+  },
+  {
+    "path": "source\\tests\\trace-activity.ps1",
+    "sha256": "8FA5D52F38492F14190540A14501F93F6BF04C915979128AE4EDF996185D1E81"
+  },
+  {
+    "path": "source\\vendor\\butterchurn-presets.LICENSE.txt",
+    "sha256": "0B74B1FAF77277E4CCF0F77E12222515E5FCCEBBAD15D6FD2C3A8726CE900D1B"
+  },
+  {
+    "path": "source\\vendor\\butterchurn.LICENSE.txt",
+    "sha256": "E5C204814D7119C939D9F111691E0C2008607D09C2F4679691E6DC5A10F24B98"
+  },
+  {
+    "path": "source\\vendor\\butterchurn.min.js",
+    "sha256": "4E67421BC18D48FAC4A6FF4E69E2778F770737FBDD4E323438DA154085B4818D"
+  },
+  {
+    "path": "source\\vendor\\butterchurnPresets.min.js",
+    "sha256": "136C746836AEF6DFF8A1F6A93EDE48C7BBE4DA27D2F44DE6B59EBC56FFEFCA10"
+  },
+  {
+    "path": "source\\vendor\\butterchurnPresetsExtra.min.js",
+    "sha256": "AF06E7E02A5EDCAF766E62ABFE0971FE25CD1FAA7CBA7AF1654A969107C11D7E"
+  },
+  {
+    "path": "source\\vendor\\hls.LICENSE.txt",
+    "sha256": "CA8773CF798C7ED997D4DD7C8E23C348699F8D5B7462636694CC14DE6CDA12DB"
+  },
+  {
+    "path": "source\\vendor\\hls.min.js",
+    "sha256": "CFC70CC9E9FC63D071919E087670ABC760C8FD1BC889B88588026E4D22193BBE"
+  },
+  {
+    "path": "validation\\provenance.json",
+    "sha256": "B04E55811E17B434231C87589C47622576CEB542685C882A1EA25685DE6E4766"
+  },
+  {
+    "path": "validation\\x64\\vbscript.dll",
+    "sha256": "C839CED3AD93F688A5CE0643054A5F17AA8E53D4B14AD56438AE76EB3BA63902"
+  },
+  {
+    "path": "validation\\x86\\vbscript.dll",
+    "sha256": "7D4D6897EE17EFD758D920C1BAEF85F6E8EA8BBFE0DC877D5AD3C1ADF28A5BA0"
+  }
+]

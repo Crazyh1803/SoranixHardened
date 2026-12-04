@@ -7,7 +7,8 @@ const OURS = location.origin === 'http://127.0.0.1:8888';
 let over = null;
 const setOver = v => { if (v !== over) { over = v; ipcRenderer.send('ui-hover', v); } };
 
-contextBridge.exposeInMainWorld('desktop', {
+if (OURS && process.isMainFrame) contextBridge.exposeInMainWorld('desktop', {
+  capabilities: { startup: false, updates: false, clipboardWatch: false, soundCloud: false, spotifyWebSession: false, nativeAudio: false },
   minimize: () => ipcRenderer.send('app-cmd', 'minimize'),
   quit: () => ipcRenderer.send('app-cmd', 'quit'),
   // Monitors' work areas and full bounds in page coordinates.
@@ -74,10 +75,7 @@ contextBridge.exposeInMainWorld('desktop', {
   updateProgress: () => ipcRenderer.invoke('update-progress'),
 });
 
-if (!OURS) {
-  // Spotify's login page fills the window and needs every click
-  setOver(true);
-} else {
+if (OURS && process.isMainFrame) {
   const mark = () => document.documentElement && document.documentElement.classList.add('desktop');
   mark();
   window.addEventListener('DOMContentLoaded', mark);

@@ -1,0 +1,121 @@
+[
+  {
+    "file": "altgraph-0.17.5-py2.py3-none-any.whl",
+    "version": "0.17.5",
+    "sha256": "f3a22400bce1b0c701683820ac4f3b159cd301acab067c51c653e06961600597",
+    "url": "https://files.pythonhosted.org/packages/a9/ba/000a1996d4308bc65120167c21241a3b205464a2e0b58deda26ae8ac21d1/altgraph-0.17.5-py2.py3-none-any.whl",
+    "name": "altgraph"
+  },
+  {
+    "file": "boto3-1.44.18-py3-none-any.whl",
+    "version": "1.44.18",
+    "sha256": "f5a718e7a500dbbaa4a229d64f60f3251f66b1d7923eafc7943ac35ffd156797",
+    "url": "https://files.pythonhosted.org/packages/14/ff/b6afdb80b12550d58f4fc0b6ba889bf944846c981c14de5f24c6626ee4fc/boto3-1.44.18-py3-none-any.whl",
+    "name": "boto3"
+  },
+  {
+    "file": "botocore-1.44.18-py3-none-any.whl",
+    "version": "1.44.18",
+    "sha256": "300bc45095e810c5d915cefacdd6ea9ef786fe566aa4e221bf0449b4e0e95076",
+    "url": "https://files.pythonhosted.org/packages/98/07/bcaaa60914561acd75f0414ad0cee98228324fc67ee59ceec29525301f06/botocore-1.44.18-py3-none-any.whl",
+    "name": "botocore"
+  },
+  {
+    "file": "castlabs_evs-1.3.3-py3-none-any.whl",
+    "version": "1.3.3",
+    "sha256": "80cadb80ac96138c0339b6f43fbfeb63cd8e9a66a14f070dbba513c1f5bdefaa",
+    "url": "https://files.pythonhosted.org/packages/a5/7f/7d41091cc80e37b7b825a2a686eb8ad663926230078031dfc9134e1af184/castlabs_evs-1.3.3-py3-none-any.whl",
+    "name": "castlabs_evs"
+  },
+  {
+    "file": "certifi-2026.11.20-py3-none-any.whl",
+    "version": "2026.11.20",
+    "sha256": "7422df25243767b9877031a2248cb14d09ddac9beee846f4cef3d5c9191d488f",
+    "url": "https://files.pythonhosted.org/packages/6d/39/5eec3296860b94ac20bb8ed807725b88f6adfab3f343df592afd975f5f86/certifi-2026.11.20-py3-none-any.whl",
+    "name": "certifi"
+  },
+  {
+    "file": "cffi-2.1.1-cp313-cp313-win_amd64.whl",
+    "version": "2.1.1",
+    "sha256": "1aa5645c30469b09530c4ebca77ebf8f17618293c58f8549cb1a543a50236e7d",
+    "url": "https://files.pythonhosted.org/packages/60/a6/8b149b2c3f2e11aaa1618ef64500b45f50f22c57a977a4dff1aff1f91042/cffi-2.1.1-cp313-cp313-win_amd64.whl",
+    "name": "cffi"
+  },
+  {
+    "file": "charset_normalizer-3.5.3-cp313-cp313-win_amd64.whl",
+    "version": "3.5.3",
+    "sha256": "cb18428af7399e0a6f7e3b45f110d57a1a47cf07fd4b3ce50e2366d99a38959a",
+    "url": "https://files.pythonhosted.org/packages/6c/53/c56cbbee8fc51fef0a8e775488c4ef5205047a190ad850c43ad4b2ae7b35/charset_normalizer-3.5.3-cp313-cp313-win_amd64.whl",
+    "name": "charset_normalizer"
+  },
+  {
+    "file": "cryptography-51.0.0-cp311-abi3-win_amd64.whl",
+    "version": "51.0.0",
+    "sha256": "2ba0ff8bcdc3f3da7440568ae98ebd9ca66047ffc0d9d690b4caf9faa9d8154f",
+    "url": "https://files.pythonhosted.org/packages/d4/2b/8ef9a72f0285316ba55b7d001e678c9974ce052f5c1250c3d3f75fb22190/cryptography-51.0.0-cp311-abi3-win_amd64.whl",
+    "name": "cryptography"
+  },
+  {
+    "file": "idna-3.20-py3-none-any.whl",
+    "version": "3.20",
+    "sha256": "ab7ae7122974553370f0bdb919e1a960b2cd1bc1ef0276416d896db81c14582c",
+    "url": "https://files.pythonhosted.org/packages/58/a2/bb081bab032533a855d44de1d56f8e8426114ff1ba5d1f07a438a0a654f8/idna-3.20-py3-none-any.whl",
+    "name": "idna"
+  },
+  {
+    "file": "jmespath-1.1.0-py3-none-any.whl",
+    "version": "1.1.0",
+    "sha256": "a5663118de4908c91729bea0acadca56526eb2698e83de10cd116ae0f4e97c64",
+    "url": "https://files.pythonhosted.org/packages/14/2f/967ba146e6d58cf6a652da73885f52fc68001525b4197effc174321d70b4/jmespath-1.1.0-py3-none-any.whl",
+    "name": "jmespath"
+  },
+  {
+    "file": "macholib-1.16.4-py2.py3-none-any.whl",
+    "version": "1.16.4",
+    "sha256": "da1a3fa8266e30f0ce7e97c6a54eefaae8edd1e5f86f3eb8b95457cae90265ea",
+    "url": "https://files.pythonhosted.org/packages/c7/d1/a9f36f8ecdf0fb7c9b1e78c8d7af12b8c8754e74851ac7b94a8305540fc7/macholib-1.16.4-py2.py3-none-any.whl",
+    "name": "macholib"
+  },
+  {
+    "file": "pycparser-3.12-py3-none-any.whl",
+    "version": "3.12",
+    "sha256": "a076f3f489b39b43ed13563a1dafe42447445bec2e294154ec5c57fcdda4c85e",
+    "url": "https://files.pythonhosted.org/packages/b6/ae/315bbeee126a769cbde43cf4908acb4b40408d8bf8bbf334dd7368d8dadf/pycparser-3.12-py3-none-any.whl",
+    "name": "pycparser"
+  },
+  {
+    "file": "python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+    "version": "2.9.0.post0",
+    "sha256": "a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427",
+    "url": "https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl",
+    "name": "python_dateutil"
+  },
+  {
+    "file": "requests-2.34.2-py3-none-any.whl",
+    "version": "2.34.2",
+    "sha256": "2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0",
+    "url": "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl",
+    "name": "requests"
+  },
+  {
+    "file": "s3transfer-0.19.3-py3-none-any.whl",
+    "version": "0.19.3",
+    "sha256": "24eb7535804306355e31c952a90022bf5b2f9d760f9a11062c7493a217c08553",
+    "url": "https://files.pythonhosted.org/packages/e2/a4/88f9e10498759121060b8050a1554753dfc04df39bbbcc7aad9ecc8d9440/s3transfer-0.19.3-py3-none-any.whl",
+    "name": "s3transfer"
+  },
+  {
+    "file": "six-1.17.0-py2.py3-none-any.whl",
+    "version": "1.17.0",
+    "sha256": "4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274",
+    "url": "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl",
+    "name": "six"
+  },
+  {
+    "file": "urllib3-2.8.0-py3-none-any.whl",
+    "version": "2.8.0",
+    "sha256": "0cf3cae568d36aa9576b28dfb35f11328f1cb974ca7647d9475ebb86c75ac6e3",
+    "url": "https://files.pythonhosted.org/packages/92/9d/c4e665119135114480843e7ab388fa94d8480650450e6f8e26b70d323a4c/urllib3-2.8.0-py3-none-any.whl",
+    "name": "urllib3"
+  }
+]

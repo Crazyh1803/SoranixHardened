@@ -10,25 +10,56 @@ const SKIN = { on: false, name: '', img: {}, url: {}, cut: {}, colors: {}, vis: 
 
 /* ---- reading a .wsz: ZIP (stored or deflated), names without folders, any case */
 async function unzipSkin(buf) {
-  const v = new DataView(buf), u8 = new Uint8Array(buf), files = {};
+  if (!(buf instanceof ArrayBuffer) || buf.byteLength < 22 || buf.byteLength > 20e6) throw new Error('invalid skin size');
+  const v = new DataView(buf), u8 = new Uint8Array(buf), files = Object.create(null);
+  const MAX_FILE = 16e6, MAX_TOTAL = 64e6;
+  let total = 0;
+  const bounds = (offset, length) => {
+    if (!Number.isSafeInteger(offset) || offset < 0 || length < 0 || offset + length > buf.byteLength) throw new Error('truncated skin ZIP');
+  };
   let e = buf.byteLength - 22;
   while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
   if (e < 0) throw new Error('not a ZIP file');
   let p = v.getUint32(e + 16, true);
   const n = v.getUint16(e + 10, true);
+  if (n > 512 || v.getUint16(e + 4, true) || v.getUint16(e + 6, true)) throw new Error('unsupported skin ZIP');
   for (let i = 0; i < n; i++) {
-    if (v.getUint32(p, true) !== 0x02014b50) break;
+    bounds(p, 46);
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error('invalid skin directory');
     const method = v.getUint16(p + 10, true), size = v.getUint32(p + 20, true), nameLen = v.getUint16(p + 28, true);
+    const expanded = v.getUint32(p + 24, true);
+    if (v.getUint16(p + 8, true) & 1 || expanded > MAX_FILE || total + expanded > MAX_TOTAL) throw new Error('skin expansion limit');
     const extra = v.getUint16(p + 30, true), comment = v.getUint16(p + 32, true), local = v.getUint32(p + 42, true);
+    bounds(p + 46, nameLen + extra + comment);
     const name = new TextDecoder().decode(u8.subarray(p + 46, p + 46 + nameLen));
     p += 46 + nameLen + extra + comment;
     if (name.endsWith('/')) continue;
+    if (!/\.(bmp|png|txt)$/i.test(name)) continue;
+    bounds(local, 30);
+    if (v.getUint32(local, true) !== 0x04034b50) throw new Error('invalid local skin entry');
     const start = local + 30 + v.getUint16(local + 26, true) + v.getUint16(local + 28, true);
+    bounds(start, size);
     const raw = u8.subarray(start, start + size);
     let data;
     if (method === 0) data = raw.slice();
-    else if (method === 8) data = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer());
+    else if (method === 8) {
+      const reader = new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+      const chunks = []; let length = 0;
+      try {
+        while (true) {
+          const part = await reader.read();
+          if (part.done) break;
+          length += part.value.byteLength;
+          if (length > MAX_FILE || length > expanded || total + length > MAX_TOTAL) throw new Error('skin expansion limit');
+          chunks.push(part.value);
+        }
+      } finally { await reader.cancel().catch(() => {}); }
+      data = new Uint8Array(length); let offset = 0;
+      for (const chunk of chunks) { data.set(chunk, offset); offset += chunk.byteLength; }
+    }
     else continue;
+    if (data.length !== expanded) throw new Error('skin size mismatch');
+    total += data.length;
     files[name.split('/').pop().toLowerCase()] = data;
   }
   return files;

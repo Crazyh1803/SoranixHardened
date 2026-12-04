@@ -1,38 +1,29 @@
-# Builds dist\Soranix-<version>.msi from release\Soranix (run "node build.js" first).
-# Needs WiX 3 in tools\wix3 (portable, no install).
-$ErrorActionPreference = 'Stop'
-$root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
-$wix = Join-Path $root 'tools\wix3'
-$src = Join-Path $root 'release\Soranix'
-$obj = Join-Path $root 'installer\obj'
-$out = Join-Path $root 'dist'
-if (-not (Test-Path (Join-Path $src 'Soranix.exe'))) { throw "Build the app first: node build.js" }
-New-Item -ItemType Directory -Force $obj, $out | Out-Null
-
-# version: the one in package.json, so the app, the MSI and the GitHub release all agree
-# (publish.ps1 raises it for every release; the MSI needs a higher number to upgrade)
-$pkg = Get-Content (Join-Path $root 'package.json') -Raw | ConvertFrom-Json
-$version = $pkg.version
-
-# 1) list every file of the app
-& (Join-Path $wix 'heat.exe') dir $src -nologo -cg AppFiles -dr INSTALLFOLDER -srd -gg -sfrag -sreg -var var.SourceDir -out (Join-Path $obj 'files.wxs')
-if ($LASTEXITCODE) { throw "heat failed" }
-# per-user install: mark the harvested components as 64-bit
-(Get-Content (Join-Path $obj 'files.wxs') -Raw) -replace '<Component ', '<Component Win64="yes" ' | Set-Content (Join-Path $obj 'files.wxs') -Encoding UTF8
-
-# launcher left at the old name's path for updates from before the rename (see oldname.cs)
-$oldExe = Join-Path $obj 'oldname.exe'
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize "/win32icon:$(Join-Path $root 'icons\soranix.ico')" "/out:$oldExe" (Join-Path $root 'installer\oldname.cs')
-if ($LASTEXITCODE) { throw "compiling oldname.cs failed" }
-
-# 2) compile
-& (Join-Path $wix 'candle.exe') -nologo -arch x64 -ext WixUIExtension -ext WixUtilExtension `
-  "-dOldNameExe=$oldExe" "-dSourceDir=$src" "-dVersion=$version" "-dIconFile=$(Join-Path $root 'icons\soranix.ico')" "-dLicenseFile=$(Join-Path $root 'installer\License.rtf')" `
-  -out "$obj\" (Join-Path $root 'installer\Soranix.wxs') (Join-Path $obj 'files.wxs')
-if ($LASTEXITCODE) { throw "candle failed" }
-
-# 3) link into the .msi (ICE validation skipped: it doesn't understand per-user file components)
-$msi = Join-Path $out "Soranix-$version.msi"
-& (Join-Path $wix 'light.exe') -nologo -sval -ext WixUIExtension -ext WixUtilExtension -spdb -out $msi (Join-Path $obj 'Soranix.wixobj') (Join-Path $obj 'files.wixobj')
-if ($LASTEXITCODE) { throw "light failed" }
-"Built $msi ({0:N0} MB)" -f ((Get-Item $msi).Length / 1MB)
+param(
+  [Parameter(Mandatory=$true)][string]$PayloadDirectory,
+  [Parameter(Mandatory=$true)][string]$WixDirectory,
+  [Parameter(Mandatory=$true)][string]$OutputDirectory
+)
+$ErrorActionPreference='Stop'
+if(!(Test-Path C:\SoranixInput\input-manifest.json) -or [Security.Principal.WindowsIdentity]::GetCurrent().Name -notmatch '\\WDAGUtilityAccount$'){throw 'Installer creation is allowed only in the prepared disposable guest.'}
+$root=Split-Path -Parent $PSScriptRoot
+$payload=[IO.Path]::GetFullPath($PayloadDirectory)
+$catalog=Get-Content "$payload\payload-hashes.json" -Raw|ConvertFrom-Json
+foreach($entry in $catalog){
+  if([IO.Path]::IsPathRooted($entry.path) -or $entry.path -match '(^|[/\\])\.\.([/\\]|$)'){throw 'Unsafe payload manifest path'}
+  if((Get-FileHash -LiteralPath (Join-Path $payload $entry.path)).Hash -ne $entry.sha256){throw 'Payload changed since assembly'}
+}
+foreach($file in Get-ChildItem -LiteralPath $payload -File -Recurse -Force){
+  $relative=$file.FullName.Substring($payload.Length+1)
+  if($relative -ne 'payload-hashes.json' -and $relative -notin $catalog.path){throw "Unreviewed payload file: $relative"}
+}
+$pkg=Get-Content "$payload\resources\app\package.json" -Raw|ConvertFrom-Json
+if($pkg.main -ne 'main.js' -or $pkg.name -ne 'soranix-hardened'){throw 'Unexpected application payload'}
+New-Item -ItemType Directory -Force $OutputDirectory|Out-Null
+$obj=Join-Path $OutputDirectory 'obj';New-Item -ItemType Directory -Force $obj|Out-Null
+function Tool($name,$arguments){& (Join-Path $WixDirectory $name) @arguments;if($LASTEXITCODE){throw "$name failed: $LASTEXITCODE"}}
+Tool heat.exe @('dir',$payload,'-nologo','-cg','AppFiles','-dr','INSTALLFOLDER','-srd','-ag','-sfrag','-sreg','-var','var.SourceDir','-out',"$obj\files.wxs")
+& "$PSScriptRoot\prepare-files.ps1" -Path "$obj\files.wxs"
+Tool candle.exe @('-nologo','-arch','x64','-ext','WixUIExtension',"-dSourceDir=$payload","-dVersion=$($pkg.version)","-dIconFile=$root\icons\soranix.ico","-dLicenseFile=$root\installer\License.rtf",'-out',"$obj\","$PSScriptRoot\Soranix.wxs","$obj\files.wxs")
+$msi=Join-Path $OutputDirectory "SoranixHardened-$($pkg.version).msi"
+Tool light.exe @('-nologo','-ext','WixUIExtension','-spdb','-out',$msi,"$obj\Soranix.wixobj","$obj\files.wixobj")
+Get-FileHash -LiteralPath $msi

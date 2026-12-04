@@ -1,0 +1,76 @@
+{
+  "registryAdvisoryResponse": {},
+  "offlinePreflightPassed": true,
+  "afterExit": {
+    "listeningPort8888": 0,
+    "electronProcesses": 0
+  },
+  "nativeRuntime": {
+    "commitSignature": "unsigned",
+    "sha256": "a17f87a95a62e8f336d6fa18e57b9bc83d513b02211e4e5771a45cfd7482740e",
+    "version": "45.2.1+wvcus",
+    "releaseImmutable": false,
+    "authenticode": "NotSigned"
+  },
+  "runtimeFailed": 0,
+  "runtimePassed": 20,
+  "branch": "security-hardening",
+  "runtimeContext": "Final 1.0.340 candidate checked inside offline Windows Sandbox with a fresh test profile and test-only instrumentation; packaged main.js unchanged",
+  "sandboxId": "59a8accc-4cb9-48dc-b6f4-e363984cc86d",
+  "hostInstallationApproved": false,
+  "staticAuthAndSkinTestsExit": 0,
+  "commit": "5dd5741b59cf67647acdb22425ee81e04a80d7bc",
+  "registryPackagesVerified": 32,
+  "remaining": [
+    "Controlled primary-system compatibility and long-duration testing; no host app execution authorized or performed",
+    "Public redistribution rights and release/main-merge decisions remain separate",
+    "Future runtime/component changes require fresh provenance and isolated verification"
+  ],
+  "date": "2026-12-04",
+  "credentials": "No host credential mappings; explicit sensitive environment-name check empty",
+  "installerAssertionsPassed": 36,
+  "installerICEValidation": "Full validation passed with zero errors; 105 ICE91 per-user-location warnings per test package; no ICE actions suppressed",
+  "spotifyAuthentication": "Succeeded; user completed sign-in and library/device connection",
+  "spotifyPlayback": "User confirmed audible continuous playback for more than one minute after production VMP signing and device recovery fix",
+  "exactPlaybackCause": "Development-only VMP signature confirmed; production signing plus device recovery resolved the observed failure",
+  "playbackFaultUnitTests": "Passed: disconnect, stale/duplicate events, explicit retry, disconnect exception",
+  "sourceFolderSynced": true,
+  "sandboxClosed": true,
+  "guestLoginDataDisposition": "Final disposable environment stopped after summaries were saved; guest account cookies, signing tool files and raw traces discarded; no credential/profile/raw-trace export",
+  "signedPlaybackObservation": {
+    "sandboxId": "59a8accc-4cb9-48dc-b6f4-e363984cc86d",
+    "sourceCommit": "96c27615e71f10b3145aba26a55593870723859b",
+    "licensingSuccessResponseObserved": true,
+    "licensingHttpErrors": 0,
+    "sdkPlaybackErrors": 0,
+    "playbackFault": false,
+    "durationEvidence": "User report: over one minute audible",
+    "guestState": "Open for testing; profile not exported"
+  },
+  "historicalFailedPlaybackLicenseHttpStatus": 500,
+  "runtimeSuiteCommit": "5dd5741b59cf67647acdb22425ee81e04a80d7bc",
+  "runtimeSuiteSandboxId": "59a8accc-4cb9-48dc-b6f4-e363984cc86d",
+  "primarySystemTestReadiness": "Ready for controlled personal testing of the reviewed portable candidate",
+  "candidate": {
+    "version": "1.0.340",
+    "zip": "SoranixHardened-1.0.340-reviewed.zip",
+    "sha256": "25636ed78d80713c409656efba07fd21fc1ffa04607f834436dda631fe2f0f8f",
+    "type": "Portable standard-user test package; no automatic installation",
+    "assembler": "Hash-checked data-only assembly passed on host and in guest",
+    "productionMSIBuild": "Guest-only production build entry passed full validation",
+    "payloadRejection": "Guest builder correctly rejected an unreviewed extra file"
+  },
+  "antivirusEvidence": {
+    "userReport": "Netgear Armor and Malwarebytes found 0 issues",
+    "independentLogsInspected": false,
+    "microsoftScanner": "Failed initialization in guest; not a successful malware scan"
+  },
+  "activityReview": {
+    "authenticatedAppEvents": 70152,
+    "freshProfileStartupEvents": 35554,
+    "startupRegistryReview": "Six Windows bookkeeping value writes; no Run-key mutation",
+    "network": "Authenticated session: HTTPS/public DNS; offline startup: loopback 8888",
+    "coverage": "Bounded session traces, not exhaustive future behavior",
+    "rawTraceExported": false
+  }
+}

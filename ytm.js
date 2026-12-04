@@ -124,11 +124,11 @@ function switchDone(name) {
   console.log(`[switch] ${name} ready ${Date.now() - at} ms after the click`);
 }
 function chooseService() {
-  const saved = LS.get('service', '');
+  const saved = LS.get('service', '') === 'sc' ? 'spotify' : LS.get('service', '');
   if (!window.desktop?.ytm) return Promise.resolve('spotify');       // browser copy: Spotify only
   // just switched with the logo or Settings: no need to ask again
   const now = LS.get('serviceNow', '');
-  if (now) { LS.del('serviceNow'); return Promise.resolve(now); }
+  if (now) { LS.del('serviceNow'); return Promise.resolve(now === 'sc' ? 'spotify' : now); }
   if (saved && !LS.get('serviceAsk', true)) return Promise.resolve(saved);
   // no "Connect your Spotify account" behind the question: it shows only once Spotify is picked
   // (and only if Spotify isn't connected yet)
@@ -145,9 +145,9 @@ function chooseService() {
       `<div class="dlg-body"><div class="dlg-msg">What should Soranix play?</div>` +
       `<div class="svc-pick"><button class="btn svc-btn svc-sp" data-s="spotify"><i class="svc-logo"></i>Spotify</button>` +
       `<button class="btn svc-btn svc-yt" data-s="ytm"><i class="svc-logo"></i>YouTube Music</button>` +
-      `<button class="btn svc-btn svc-sc" data-s="sc"><i class="svc-logo"></i>SoundCloud</button></div>` +
+      `<button class="btn svc-btn svc-sc" data-s="sc" disabled title="Disabled pending supported authorization"><i class="svc-logo"></i>SoundCloud</button></div>` +
       `<label class="svc-remember"><input type="checkbox" data-r${saved && !LS.get('serviceAsk', true) ? ' checked' : ''}> Remember my choice (change it later in Settings)</label>` +
-      `<div class="dlg-note">YouTube Music and SoundCloud are tests: they may have rough edges.</div></div></div>`;
+      `<div class="dlg-note">YouTube Music is experimental. SoundCloud is disabled pending review.</div></div></div>`;
     $('#desktop').appendChild(back);
     // the player's logo on each button: green for Spotify, red for YouTube Music
     redLogoUrl(url => { const i = back.querySelector('.svc-yt .svc-logo'); if (i) i.style.backgroundImage = `url(${url})`; }, 'ytm');
@@ -162,6 +162,7 @@ function chooseService() {
   });
 }
 function switchService(s) {
+  if (s === 'sc') return showMsg('SOUNDCLOUD IS DISABLED IN THIS HARDENED BUILD', 3000);
   LS.set('service', s); LS.set('serviceNow', s); LS.set('switchAt', Date.now());
   // only one service runs: the other website windows close
   for (const o of ['ytm', 'sc']) if (o !== s) window.desktop?.[o]?.('stop');
@@ -177,7 +178,7 @@ function serviceMenu() {
   return [
     { label: 'Spotify', check: cur === 'spotify', fn: () => cur !== 'spotify' && switchService('spotify') },
     { label: 'YouTube Music (test)', check: cur === 'ytm', disabled: !window.desktop?.ytm, fn: () => cur !== 'ytm' && switchService('ytm') },
-    { label: 'SoundCloud (test)', check: cur === 'sc', disabled: !window.desktop?.sc, fn: () => cur !== 'sc' && switchService('sc') },
+    { label: 'SoundCloud (disabled in hardened build)', disabled: true },
     '-',
     { label: 'Ask every time Soranix starts', check: LS.get('serviceAsk', true), fn: () => LS.set('serviceAsk', !LS.get('serviceAsk', true)) },
   ];
@@ -1294,8 +1295,8 @@ async function setSpotifyLinks(on) {
   showMsg(r.on ? 'SPOTIFY LINKS OPEN IN SORANIX' : 'SPOTIFY LINKS OPEN IN THE SPOTIFY APP AGAIN', 3000);
 }
 const linkItems = () => [
-  { label: 'Ask to play music links I copy (Discord, Telegram, browser...)', check: linkCopyOn(), disabled: !window.desktop?.linkWatch, fn: () => setLinkCopy(!linkCopyOn()) },
-  { label: 'Open spotify: links in Soranix (instead of the Spotify app)', check: LS.get('spLinks', false), disabled: !window.desktop?.spotifyLinks, fn: () => setSpotifyLinks(!LS.get('spLinks', false)) },
+  { label: 'Background clipboard watching (disabled)', disabled: true },
+  { label: 'Spotify protocol takeover (disabled)', disabled: true },
   '-',
   { label: 'Paste a link (Ctrl+V) or drag one onto Soranix to play it', disabled: true },
 ];

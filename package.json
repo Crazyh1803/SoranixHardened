@@ -1,20 +1,24 @@
 {
-  "name": "soranix",
-  "version": "1.0.339",
+  "name": "soranix-hardened",
+  "version": "1.0.340",
   "private": true,
   "description": "Classic-style desktop player for your Spotify account",
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "build": "node build.js"
+    "build": "node build.js",
+    "test:security": "node tests/security-static.cjs && node tests/auth-security.cjs && node tests/skin-security.cjs && node tests/playback-fault.cjs && node tests/playback-device.cjs"
   },
   "devDependencies": {
-    "electron": "github:castlabs/electron-releases#v45.2.1+wvcus",
-    "rcedit": "^5.0.2"
+    "electron": "github:castlabs/electron-releases#ab2120c6a5d49d412bcb2b7e3f9c9c3e74cb0243",
+    "rcedit": "5.0.2"
   },
   "dependencies": {
-    "butterchurn": "^2.6.7",
-    "butterchurn-presets": "^2.4.7",
-    "hls.js": "^1.7.4"
+    "butterchurn": "2.6.7",
+    "butterchurn-presets": "2.4.7",
+    "hls.js": "1.7.4"
+  },
+  "overrides": {
+    "cross-spawn": "7.1.0"
   }
 }

@@ -11,3 +11,5 @@ tools/
 *.log
 .env
 .claude/
+sandbox-input/
+Soranix-Offline-Test.wsb

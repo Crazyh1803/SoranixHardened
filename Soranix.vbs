@@ -1,6 +1,8 @@
 ' Soranix launcher: opens the packaged Soranix.exe (made by "node build.js"),
 ' or the development copy if it hasn't been built yet. No console window.
 Option Explicit
+MsgBox "This experimental build is restricted to isolated verification. Host launch is not approved.", vbExclamation, "Soranix Hardened"
+WScript.Quit 1
 Dim sh, fso, dir, exe
 Set sh = CreateObject("WScript.Shell")
 Set fso = CreateObject("Scripting.FileSystemObject")

@@ -5,6 +5,7 @@
 const { execFileSync } = require('child_process');
 
 exports.default = async function vmpSign(context) {
+  throw new Error('External signing quarantined pending independent runtime and installer verification.');
   if (context.electronPlatformName !== 'darwin') return;
   if (!process.env.EVS_ACCOUNT_NAME) {
     console.warn('  • VMP signing SKIPPED (no castLabs EVS account set): Spotify will not play in this Mac build');

@@ -1,0 +1,71 @@
+{
+    "registryChanges":  [
+                            {
+                                "Operation":  "RegSetValue",
+                                "Path":  "HKU\\GUEST-SID\\Software\\Microsoft\\CTF\\RemoteSession\\CLSID"
+                            },
+                            {
+                                "Operation":  "RegSetValue",
+                                "Path":  "HKU\\GUEST-SID\\Software\\Microsoft\\CTF\\RemoteSession\\Profile"
+                            },
+                            {
+                                "Operation":  "RegSetValue",
+                                "Path":  "HKU\\GUEST-SID\\Software\\Microsoft\\CTF\\RemoteSession\\KeyboardLayout"
+                            },
+                            {
+                                "Operation":  "RegSetValue",
+                                "Path":  "HKLM\\System\\CurrentControlSet\\Services\\bam\\State\\UserSettings\\GUEST-SID\\\\Device\\HarddiskVolume2\\SoranixFinalTest\\SoranixHardened.exe"
+                            },
+                            {
+                                "Operation":  "RegSetValue",
+                                "Path":  "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Notifications\\Data\\418A073AA3BC1C75"
+                            },
+                            {
+                                "Operation":  "RegSetValue",
+                                "Path":  "HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data"
+                            }
+                        ],
+    "scope":  "RegCreateKey can open an existing key; only newly created keys and set/delete operations count as changes. Values are not exported.",
+    "runKeyEvents":  [
+                         {
+                             "operation":  "RegCreateKey",
+                             "path":  "HKU\\GUEST-SID\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+                             "disposition":  "REG_OPENED_EXISTING_KEY"
+                         },
+                         {
+                             "operation":  "RegOpenKey",
+                             "path":  "HKU\\GUEST-SID\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+                             "disposition":  ""
+                         },
+                         {
+                             "operation":  "RegQueryKey",
+                             "path":  "HKU\\GUEST-SID\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+                             "disposition":  ""
+                         },
+                         {
+                             "operation":  "RegOpenKey",
+                             "path":  "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+                             "disposition":  ""
+                         },
+                         {
+                             "operation":  "RegQueryKey",
+                             "path":  "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+                             "disposition":  ""
+                         },
+                         {
+                             "operation":  "RegCloseKey",
+                             "path":  "HKLM\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run",
+                             "disposition":  ""
+                         },
+                         {
+                             "operation":  "RegCloseKey",
+                             "path":  "HKU\\GUEST-SID\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+                             "disposition":  ""
+                         },
+                         {
+                             "operation":  "RegCloseKey",
+                             "path":  "HKU\\GUEST-SID\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+                             "disposition":  ""
+                         }
+                     ]
+}

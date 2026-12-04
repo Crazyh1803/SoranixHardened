@@ -1,0 +1,218 @@
+{
+    "events":  70152,
+    "operations":  [
+                       {
+                           "Name":  "ReadFile",
+                           "Count":  33885
+                       },
+                       {
+                           "Name":  "WriteFile",
+                           "Count":  32983
+                       },
+                       {
+                           "Name":  "Process Profiling",
+                           "Count":  320
+                       },
+                       {
+                           "Name":  "CreateFile",
+                           "Count":  232
+                       },
+                       {
+                           "Name":  "IRP_MJ_CLOSE",
+                           "Count":  433
+                       },
+                       {
+                           "Name":  "CloseFile",
+                           "Count":  231
+                       },
+                       {
+                           "Name":  "Thread Exit",
+                           "Count":  4
+                       },
+                       {
+                           "Name":  "NotifyChangeDirectory",
+                           "Count":  2
+                       },
+                       {
+                           "Name":  "QueryOpen",
+                           "Count":  5
+                       },
+                       {
+                           "Name":  "TCP Send",
+                           "Count":  11
+                       },
+                       {
+                           "Name":  "TCP TCPCopy",
+                           "Count":  960
+                       },
+                       {
+                           "Name":  "TCP Receive",
+                           "Count":  960
+                       },
+                       {
+                           "Name":  "Thread Create",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "RegQueryKey",
+                           "Count":  18
+                       },
+                       {
+                           "Name":  "RegOpenKey",
+                           "Count":  18
+                       },
+                       {
+                           "Name":  "RegQueryValue",
+                           "Count":  26
+                       },
+                       {
+                           "Name":  "RegCloseKey",
+                           "Count":  18
+                       },
+                       {
+                           "Name":  "RegCreateKey",
+                           "Count":  2
+                       },
+                       {
+                           "Name":  "QueryDirectory",
+                           "Count":  8
+                       },
+                       {
+                           "Name":  "FASTIO_ACQUIRE_FOR_CC_FLUSH",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "FASTIO_RELEASE_FOR_CC_FLUSH",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "FlushBuffersFile",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "SetDispositionInformationFile",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "QueryBasicInformationFile",
+                           "Count":  5
+                       },
+                       {
+                           "Name":  "SetBasicInformationFile",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "QueryAttributeInformationVolume",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "QueryRemoteProtocolInformation",
+                           "Count":  5
+                       },
+                       {
+                           "Name":  "QuerySecurityFile",
+                           "Count":  5
+                       },
+                       {
+                           "Name":  "QueryNameInformationFile",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "SetSecurityFile",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "QueryStreamInformationFile",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "FileSystemControl",
+                           "Count":  3
+                       },
+                       {
+                           "Name":  "SetRenameInformationEx",
+                           "Count":  2
+                       },
+                       {
+                           "Name":  "QueryAttributeTagFile",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "SetDispositionInformationEx",
+                           "Count":  1
+                       },
+                       {
+                           "Name":  "UDP Send",
+                           "Count":  2
+                       },
+                       {
+                           "Name":  "UDP Receive",
+                           "Count":  2
+                       }
+                   ],
+    "successfulWrites":  32989,
+    "writePaths":  [
+                       "\\Device\\NamedPipe\\chrome.sync.6736.2272.1026266368",
+                       "\\Device\\NamedPipe\\chrome.sync.6736.2272.4163477862",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.10146736837434751563",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.12425875244560300302",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.13536366710218855773",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.16136791134303172676",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.271252150950240832",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.6788036902367040593",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.1178878639478204630",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.15807824576465935703",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.17583450833031140067",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.1856197729066477316",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.3303939402494032006",
+                       "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.9873183801653911960",
+                       "C:\\$ConvertToNonresident",
+                       "C:\\$LogFile",
+                       "C:\\SoranixResults\\components-status.json",
+                       "C:\\SoranixResults\\network-hosts.json",
+                       "C:\\SoranixResults\\playback-diagnostics.json",
+                       "C:\\SoranixResults\\playback-status.json",
+                       "C:\\Users\\WDAGUtilityAccount\\AppData\\Local\\Temp\\01d3f7f5-d34b-48b1-9963-04e6ee7dacd6.tmp",
+                       "C:\\Users\\WDAGUtilityAccount\\AppData\\Roaming\\SoranixHardened\\Cache\\Cache_Data\\data_0",
+                       "C:\\Users\\WDAGUtilityAccount\\AppData\\Roaming\\SoranixHardened\\Cache\\Cache_Data\\data_1",
+                       "C:\\Users\\WDAGUtilityAccount\\AppData\\Roaming\\SoranixHardened\\Cache\\Cache_Data\\data_3",
+                       "C:\\Users\\WDAGUtilityAccount\\AppData\\Roaming\\SoranixHardened\\Cache\\Cache_Data\\f_000035",
+                       "C:\\Users\\WDAGUtilityAccount\\AppData\\Roaming\\SoranixHardened\\Cache\\Cache_Data\\f_000036",
+                       "C:\\Users\\WDAGUtilityAccount\\AppData\\Roaming\\SoranixHardened\\Network\\bb18502c-5980-4116-97bb-26603c72465e.tmp",
+                       "C:\\Users\\WDAGUtilityAccount\\AppData\\Roaming\\SoranixHardened\\Network\\Network Persistent State",
+                       "C:\\Users\\WDAGUtilityAccount\\AppData\\Roaming\\SoranixHardened\\Network\\Network Persistent State67a383d7-1330-44f9-9bc7-08c12bb4c979.tmp",
+                       "HKU\\GUEST-SID\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Connections"
+                   ],
+    "unexpectedWritePaths":  [
+                                 "\\Device\\NamedPipe\\chrome.sync.6736.2272.1026266368",
+                                 "\\Device\\NamedPipe\\chrome.sync.6736.2272.4163477862",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.10146736837434751563",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.12425875244560300302",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.13536366710218855773",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.16136791134303172676",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.271252150950240832",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.1320.6788036902367040593",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.1178878639478204630",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.15807824576465935703",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.17583450833031140067",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.1856197729066477316",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.3303939402494032006",
+                                 "\\Device\\NamedPipe\\LOCAL\\mojo.5176.5328.9873183801653911960",
+                                 "C:\\$ConvertToNonresident",
+                                 "C:\\$LogFile",
+                                 "C:\\SoranixResults\\components-status.json",
+                                 "C:\\SoranixResults\\network-hosts.json",
+                                 "C:\\SoranixResults\\playback-diagnostics.json",
+                                 "C:\\SoranixResults\\playback-status.json"
+                             ],
+    "networkPaths":  [
+                         "sandbox-guest:51644 -\u003e 34.224.186.35.bc.googleusercontent.com:https",
+                         "sandbox-guest:52513 -\u003e one.one.one.one:domain",
+                         "sandbox-guest:57389 -\u003e one.one.one.one:domain",
+                         "sandbox-guest:61780 -\u003e 199.232.210.251:https"
+                     ],
+    "processNames":  [
+                         "electron.exe"
+                     ],
+    "scope":  "40 seconds of current app activity; raw details retained only inside guest; network paths contain transport endpoints, not request contents"
+}

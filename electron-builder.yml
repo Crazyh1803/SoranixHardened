@@ -2,8 +2,8 @@
 #   npx electron-builder@26.18.0 --mac   -> dist/Soranix-<version>-arm64.dmg and -x64.dmg (run on a Mac)
 #   npx electron-builder@26.18.0 --linux -> dist/Soranix-<version>.AppImage and soranix_<version>_amd64.deb
 # GitHub Actions does both: .github/workflows/build-mac-linux.yml
-appId: com.soranix.app
-productName: Soranix
+appId: com.crazyh1803.soranixhardened
+productName: Soranix Hardened
 copyright: ""
 
 # castLabs Electron (with Widevine, so Spotify can play), same version as package.json
@@ -24,9 +24,7 @@ files:
   - app.js
   - ytm.js
   - ytm-bridge.js
-  - ytm-preload.js
   - eq-frame.js
-  - spw-preload.js
   - skin.js
   - versions.js
   - style.css

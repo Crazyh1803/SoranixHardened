@@ -7,10 +7,14 @@ if (location.hostname === 'localhost') location.replace(location.href.replace('/
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const sleep = ms => new Promise(r => setTimeout(r, ms));
+let sessionToken = null;
+let sessionLastfm = null;
+localStorage.removeItem('spotamp.token');
+localStorage.removeItem('spotamp.lastfm');
 const LS = {
-  get(k, d) { try { const v = localStorage.getItem('spotamp.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v) { localStorage.setItem('spotamp.' + k, JSON.stringify(v)); },
-  del(k) { localStorage.removeItem('spotamp.' + k); },
+  get(k, d) { if (k === 'token') return sessionToken ?? d; if (k === 'lastfm') return sessionLastfm ?? d; try { const v = localStorage.getItem('spotamp.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { if (k === 'token') { sessionToken = v; return; } if (k === 'lastfm') { sessionLastfm = v; return; } localStorage.setItem('spotamp.' + k, JSON.stringify(v)); },
+  del(k) { if (k === 'token') sessionToken = null; if (k === 'lastfm') sessionLastfm = null; localStorage.removeItem('spotamp.' + k); },
 };
 const REDIRECT = location.origin + location.pathname;
 const API = 'https://api.spotify.com/v1';
@@ -87,10 +91,15 @@ async function tokenRequest(params) {
   return tok;
 }
 async function exchangeCode(code, state) {
-  if (state !== sessionStorage.getItem('spotamp.state')) throw new Error('Login state mismatch, please try again.');
+  const expected = sessionStorage.getItem('spotamp.state');
+  if (!state || !expected || state !== expected || typeof code !== 'string' || !code) throw new Error('Login state mismatch, please try again.');
+  const verifier = sessionStorage.getItem('spotamp.verifier');
+  if (!verifier || !/^[A-Za-z0-9_-]{43,128}$/.test(verifier)) throw new Error('Login verifier missing, please try again.');
+  sessionStorage.removeItem('spotamp.verifier');
+  sessionStorage.removeItem('spotamp.state');
   await tokenRequest({
     grant_type: 'authorization_code', code, redirect_uri: REDIRECT,
-    client_id: LS.get('clientId'), code_verifier: sessionStorage.getItem('spotamp.verifier'),
+    client_id: LS.get('clientId'), code_verifier: verifier,
   });
 }
 let refreshing = null;
@@ -178,7 +187,10 @@ async function api(path, { method = 'GET', body, bulk = false, cache = 0 } = {},
   noteRequest(key);
   let r;
   try {
-    r = await fetch(path.startsWith('http') ? path : API + path, {
+    const target = new URL(path.startsWith('http') ? path : API + path);
+    if (target.origin !== 'https://api.spotify.com' || !target.pathname.startsWith('/v1/') || target.username || target.password) throw new Error('Untrusted Spotify API destination');
+    r = await fetch(target, {
+      redirect: 'error',
       method,
       headers: { Authorization: 'Bearer ' + tok, ...(body ? { 'Content-Type': 'application/json' } : {}) },
       body: body ? JSON.stringify(body) : undefined,
@@ -221,30 +233,33 @@ function loadSDK() {
   s.src = 'https://sdk.scdn.co/spotify-player.js';
   document.head.appendChild(s);
 }
+function haltPlayback(player, message) {
+  if (S.player !== player) return;
+  // Disconnect before accepting any more queued state/error events. A pause can
+  // lose a race with the SDK advancing through an unplayable playlist.
+  Object.assign(S, { player: null, deviceId: null, activated: false, playRequest: (S.playRequest || 0) + 1, playbackFault: true, track: null, paused: true, stopped: true, pos: 0, dur: 0 });
+  try { player.disconnect(); } catch {}
+  showMsg('PLAYBACK FAILED - PLAYER DISCONNECTED; PRESS PLAY TO RECONNECT', 8000);
+  libStatus('Playback failed; the player was disconnected to prevent automatic skipping. ' + String(message || 'No further error detail.').slice(0, 300));
+  renderStatus(); renderPL();
+}
 function initPlayer() {
   if (S.player) return;
   const p = new Spotify.Player({ name: 'Soranix', getOAuthToken: cb => getToken().then(cb).catch(() => {}), volume: S.vol / 100 });
   S.player = p;
-  p.addListener('ready', ({ device_id }) => { S.deviceId = device_id; showMsg('SORANIX READY - PRESS PLAY', 2500); switchDone('Spotify'); mixResume(); });
-  p.addListener('not_ready', () => { S.deviceId = null; showMsg('PLAYER WENT OFFLINE', 2500); });
+  S.activated = false;
+  p.addListener('ready', ({ device_id }) => { if (S.player !== p) return; S.deviceId = device_id; showMsg('SORANIX READY - PRESS PLAY', 2500); switchDone('Spotify'); mixResume(); });
+  p.addListener('not_ready', () => { if (S.player !== p) return; S.deviceId = null; showMsg('PLAYER WENT OFFLINE', 2500); });
   p.addListener('initialization_error', ({ message }) => playerError('This browser cannot play Spotify audio (' + message + '). Use Chrome, Edge or Firefox.'));
   p.addListener('authentication_error', ({ message }) => playerError('Spotify rejected the login: ' + message));
   p.addListener('account_error', () => playerError('Spotify says this account cannot stream here. A Premium account is required.'));
-  // When Spotify refuses a song it jumps to the next one, which can chain through the whole
-  // playlist. Two refusals within 15 seconds: stop and explain instead of skipping on.
-  let errs = [];
+  // A failure stops this SDK instance immediately rather than allowing a skip loop.
   p.addListener('playback_error', ({ message }) => {
     console.log('[sdk] playback_error', message);
-    const now = Date.now(); errs = errs.filter(t => now - t < 15000); errs.push(now);
-    if (errs.length >= 2) {
-      errs = [];
-      p.pause().catch(() => {});
-      showMsg('SPOTIFY REFUSED TO PLAY HERE - STOPPED', 6000);
-      libStatus('Spotify refused to play songs in this player (DRM check failed), so playback was stopped instead of skipping through your list.');
-    } else showMsg('PLAYBACK ERROR: ' + message.toUpperCase(), 3000);
+    haltPlayback(p, message);
   });
   p.addListener('autoplay_failed', () => { console.log('[sdk] autoplay_failed'); showMsg('CLICK PLAY TO START AUDIO', 3000); });
-  p.addListener('player_state_changed', onState);
+  p.addListener('player_state_changed', s => { if (S.player === p) onState(s); });
   p.connect();
 }
 function playerError(text) { showMsg(text.toUpperCase(), 6000); libStatus(text); }
@@ -261,20 +276,52 @@ function onState(s) {
   osMedia(changed);
   renderStatus();
 }
-setInterval(() => { S.player?.getCurrentState().then(s => s && onState(s)).catch(() => {}); }, 1000);
+setInterval(() => { const player = S.player; player?.getCurrentState().then(s => S.player === player && s && onState(s)).catch(() => {}); }, 1000);
 const curPos = () => (S.paused ? S.pos : Math.min(S.dur, S.pos + performance.now() - S.ts));
 
-function ready() {
+function ready(reconnect = false) {
   if (YT.on) { if (!YT.ready) showMsg(YT.blocked ? 'SOUNDCLOUD IS BLOCKING THIS CONNECTION FOR NOW - TRY AGAIN LATER' : W().up + ' IS STILL STARTING - ONE MOMENT', 2500); return YT.ready; }
   if (!LS.get('token')) { showMsg('CONNECT SPOTIFY FIRST', 2000); showWin('lib', true); return false; }
+  if (S.playbackFault && !S.player) {
+    if (reconnect) { S.playbackFault = false; initPlayer(); showMsg('RECONNECTING PLAYER - SELECT A SONG WHEN READY', 3000); }
+    else showMsg('PLAYER DISCONNECTED - PRESS PLAY TO RECONNECT', 3000);
+    return false;
+  }
   if (!S.deviceId) { showMsg('PLAYER STILL STARTING - TRY AGAIN IN A SECOND', 2500); return false; }
   if (!S.activated) { S.activated = true; S.player.activateElement?.(); }
   return true;
 }
+async function recoverSpotifyDevice(deviceId, isCurrent) {
+  for (const delay of [0, 250, 750, 1500]) {
+    if (delay) await sleep(delay);
+    if (!isCurrent()) return false;
+    const devices = await api('/me/player/devices');
+    if (!isCurrent()) return false;
+    const device = devices?.devices?.find(d => d.id === deviceId);
+    if (!device) continue;
+    if (device.is_restricted) throw new Error('Spotify restricts playback on this device');
+    await api('/me/player', { method: 'PUT', body: { device_ids: [deviceId], play: false } });
+    if (!isCurrent()) return false;
+    await sleep(250);
+    return isCurrent();
+  }
+  throw new Error('Spotify has not registered this player yet. Wait for the ready message and retry.');
+}
 async function playBody(body) {
-  if (!ready()) return;
-  try { await api(`/me/player/play?device_id=${S.deviceId}`, { method: 'PUT', body }); S.stopped = false; }
-  catch (e) { showMsg('ERROR: ' + e.message.toUpperCase(), 3500); libStatus('Could not play: ' + e.message); }
+  if (!ready(true)) return;
+  const player = S.player, deviceId = S.deviceId, request = S.playRequest = (S.playRequest || 0) + 1;
+  const isCurrent = () => S.player === player && S.deviceId === deviceId && S.playRequest === request;
+  const start = () => api(`/me/player/play?device_id=${encodeURIComponent(deviceId)}`, { method: 'PUT', body });
+  try {
+    try { await start(); }
+    catch (e) {
+      if (!isCurrent()) return;
+      if (e.status !== 404 || !/device.*not.?found|no active device/i.test(e.message)) throw e;
+      if (!(await recoverSpotifyDevice(deviceId, isCurrent))) return;
+      await start(); // one bounded retry after registration/transfer; never a skip loop
+    }
+    if (isCurrent()) S.stopped = false;
+  } catch (e) { if (isCurrent()) { showMsg('ERROR: ' + e.message.toUpperCase(), 3500); libStatus('Could not play: ' + e.message); } }
 }
 /* The playlist window is the source of truth (like the classic players): we hand Spotify
    the exact songs around the chosen row, and jump to that row by position. */
@@ -302,7 +349,7 @@ function playIndex(i) {
 }
 const T = {
   play() {
-    if (!ready()) return;
+    if (!ready(true)) return;
     if (S.track && S.paused) return S.player.resume();
     if (S.track && !S.paused) return S.player.seek(0);
     // (from a stop: the first song of the service you're on, never a switch to another service)
@@ -313,7 +360,7 @@ const T = {
     showMsg('PLAYLIST EMPTY - PRESS EJECT TO ADD MUSIC', 2500);
   },
   pause() { if (ready() && S.track) S.player.togglePlay(); },
-  async stop() { if (!ready() || !S.track) return; await S.player.pause(); await S.player.seek(0); S.stopped = true; S.pos = 0; renderStatus(); },
+  async stop() { S.playRequest = (S.playRequest || 0) + 1; if (!ready() || !S.track) return; const player = S.player; await player.pause(); if (S.player !== player) return; await player.seek(0); if (S.player !== player) return; S.stopped = true; S.pos = 0; renderStatus(); },
   next() {
     console.log('[cmd] next', new Error().stack.split(String.fromCharCode(10)).slice(2, 4).join(' | '));
     if (!ready()) return;
@@ -2131,7 +2178,7 @@ function settingsItems() {
     { label: 'Music service: ' + (YT.on ? W().name : 'Spotify'), sub: serviceMenu },
     { label: 'Discord activity...', fn: discordSettings },
     { label: 'Last.fm' + (lfOn() ? ' (scrobbling)' : ''), sub: lastfmItems },
-    { label: 'Spotify web session' + (SPW.on ? (SPW.ok ? ' (fewer requests)' : '') : ': off'), disabled: !window.desktop?.spw || YT.on, sub: () => [
+    { label: 'Spotify web session (disabled in hardened build)', disabled: true, sub: () => [
       { label: 'On: read playlists, artists, albums and search through Spotify\'s own web player (no Web API limits)', check: SPW.on, fn: () => setSpw(true) },
       { label: 'Off: Web API only', check: !SPW.on, fn: () => setSpw(false) },
       '-',
@@ -2140,13 +2187,13 @@ function settingsItems() {
     { label: 'Hardware acceleration: ' + (!GPUS ? '?' : GPUS.active ? 'on' : 'off') + (GPUS && GPUS.next !== GPUS.active ? ' (changes at restart)' : ''), disabled: !window.desktop?.gpu, sub: gpuItems },
     '-',
     { label: 'Minimize to tray (icon next to the clock)', check: !!TRAYS?.tray, disabled: !window.desktop?.tray, fn: () => setTray({ tray: !TRAYS?.tray }) },
-    { label: 'Open Soranix when Windows starts' + (TRAYS?.tray ? ' (waits in the tray)' : ''), check: !!TRAYS?.startup, disabled: !window.desktop?.tray, fn: () => setTray({ startup: !TRAYS?.startup }) },
+    { label: 'Automatic startup (disabled in hardened build)', disabled: true },
     { label: 'Links (play Spotify, YouTube Music and SoundCloud links)', sub: linkItems },
     { label: 'Always on top', check: LS.get('onTop', false), disabled: !window.desktop?.setOnTop, fn: () => setOnTop(!LS.get('onTop', false)) },
     { label: `Global hotkeys (${keyName(GK.got.toggle) || 'Ctrl+Alt+Space'}, Ctrl+Alt+arrows), also in games`, check: LS.get('globalKeys', false), disabled: !window.desktop?.globalKeys, fn: () => setGlobalKeys(!LS.get('globalKeys', false)) },
     { label: 'Song covers in the library lists', check: rowArt(), fn: () => setRowArt(!rowArt()) },
     { label: 'Lyrics on the MilkDrop visualizer', check: VL.on, fn: () => setVisLyrics(!VL.on) },
-    { label: 'Lower music while someone talks (Discord, TeamSpeak...)', disabled: !window.desktop?.setDuck, sub: () =>
+    { label: 'Automatic audio ducking (disabled in hardened build)', disabled: true, sub: () =>
       [['Off', 0], ['A little (50%)', 50], ['A lot (80%)', 80], ['Silent', 100]].map(([n, v]) => ({ label: n, check: LS.get('duck', 0) === v, fn: () => setDuck(v) })) },
     { label: 'After a searched song, play similar music', check: radioEnabled(), fn: () => { LS.set('songRadio', !radioEnabled()); showMsg(radioEnabled() ? 'SEARCHED SONGS: SIMILAR MUSIC PLAYS NEXT' : 'SEARCHED SONGS: THE OTHER RESULTS PLAY NEXT', 2500); } },
     '-',
@@ -2159,7 +2206,7 @@ function settingsItems() {
     { label: 'Clear saved playlists and songs (cache)', fn: clearCache },
     '-',
     { label: "What's new in this version", disabled: !APP_VERSION, fn: () => showWhatsNew(true) },
-    { label: 'Check for updates' + (APP_VERSION ? ` (you have ${APP_VERSION})` : ''), disabled: !window.desktop?.checkUpdate, fn: () => { showMsg('CHECKING FOR UPDATES...', 1500); window.desktop.checkUpdate(); } },
+    { label: 'Application updates (disabled in hardened build)', disabled: true },
   ];
 }
 
@@ -3874,12 +3921,12 @@ const ABOUT_TEXT = [
   '- Menu > Settings resets window positions, sizes and column widths',
   '',
   'GOOD TO KNOW',
-  '- Balance really pans Soranix\'s sound (left / right) through Windows',
+  '- Native balance and audio ducking are disabled in this hardened build',
   '- Up Next (the UP button in the library) shows what plays next: double-click a song to jump to it',
   '- Spotify limits how many requests an app may make, so Soranix keeps copies of your playlists and lists on this PC and asks Spotify as rarely as it can. If Spotify asks to wait, saved copies keep working',
-  '- Updates: Soranix checks for new versions and asks before installing (Settings > Check for updates)',
+  '- Automatic updating and startup registration are disabled in this hardened build',
   '- Windows media controls, media keys and the taskbar preview buttons control Soranix too',
-  '- Your login and settings are stored only on this PC. Troubleshooting log: %APPDATA%\\Soranix\\soranix.log',
+  '- Spotify and Last.fm application credentials remain in memory. Preferences use the separate SoranixHardened profile. Service website cookies can persist in that profile.',
 ].join('\n');
 const ABOUT_CREDITS = [
   'MUSIC',
@@ -4016,7 +4063,7 @@ async function showAbout(tab = 'about') {
   };
   $('[data-findgo]', back).onclick = search;
   find.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); search(); } };
-  $('[data-gh]', back).onclick = () => window.open('https://github.com/mixooo/Soranix/releases', '_blank');
+  $('[data-gh]', back).onclick = () => window.open('https://github.com/Crazyh1803/SoranixHardened/releases', '_blank');
   $('[data-c]', back).onclick = close;
   $('[data-x]', back).onclick = close;
   pick(Math.max(0, vers.findIndex(x => x.v === ver)));
@@ -4707,7 +4754,7 @@ function setupEq() {
    service, that you make in Discord's Developer Portal (Settings > Discord activity takes their
    ids). Nothing is sent while paused or stopped, and only to the Discord app on this PC. */
 const DCA = { on: LS.get('discord', false), last: '', sentAt: 0, warned: '', cleared: false };
-const DC_LOGO = 'https://raw.githubusercontent.com/mixooo/Soranix/main/icons/';
+const DC_LOGO = 'https://raw.githubusercontent.com/Crazyh1803/SoranixHardened/main/icons/';
 const DC_LOGOS = { spotify: DC_LOGO + 'discord-spotify.png', ytm: DC_LOGO + 'discord-ytm.png', sc: DC_LOGO + 'discord-sc.png' };
 const dcSvc = () => (YT.on ? YT.svc : 'spotify');
 const dcAppId = () => String(LS.get('discordApps', {})[dcSvc()] || '').trim();
@@ -5581,7 +5628,7 @@ function radioTick(changed, paused) {
      /search (songs, artists, albums, playlists)
    Anything else, or any failure, goes to the Web API as before. It uses the Spotify sign-in
    Soranix already has; Settings > Spotify web session turns it off. */
-const SPW = { on: LS.get('spwOn', true), ok: false, checked: 0, n: 0, fails: 0, plName: {} };
+const SPW = { on: false, ok: false, checked: 0, n: 0, fails: 0, plName: {} };
 const SPW_PATHS = /^\/(playlists\/[0-9A-Za-z]{22}\/items|artists\/[0-9A-Za-z]{22}(\/albums)?|albums\/[0-9A-Za-z]{22}(\/tracks)?|search)$/;
 async function spwReady() {
   if (!SPW.on || YT.on || !window.desktop?.spw) return false;
@@ -5595,7 +5642,7 @@ async function spwReady() {
   return SPW.asking;
 }
 function setSpw(on) {
-  SPW.on = on; LS.set('spwOn', on); SPW.checked = 0;
+  SPW.on = false; LS.set('spwOn', false); SPW.checked = 0;
   if (!on) window.desktop?.spw?.('stop'); else spwReady();
   showMsg(on ? 'SPOTIFY WEB SESSION: ON' : 'SPOTIFY WEB SESSION: OFF (WEB API ONLY)', 2500);
 }
@@ -5785,7 +5832,7 @@ const notesText = md => String(md || '').replace(/\r/g, '')
 async function notesFor(version) {
   const saved = LS.get('notes:' + version);
   if (saved) return saved;
-  const r = await fetch(`https://api.github.com/repos/mixooo/Soranix/releases/tags/v${version}`, { headers: { Accept: 'application/vnd.github+json' } });
+  const r = await fetch(`https://api.github.com/repos/Crazyh1803/SoranixHardened/releases/tags/v${version}`, { headers: { Accept: 'application/vnd.github+json' } });
   if (!r.ok) throw new Error('GitHub answered ' + r.status);
   const text = notesText((await r.json()).body);
   if (text) LS.set('notes:' + version, text);
@@ -5796,7 +5843,7 @@ async function showWhatsNew(manual = false) {
   if (!v) return;
   let text = '';
   try { text = await notesFor(v); }
-  catch (e) { if (manual) return winAlert(`The notes for Soranix ${v} couldn't be loaded (${e.message}).\n\nThey're also on github.com/mixooo/Soranix/releases`, { title: "WHAT'S NEW" }); return; }
+  catch (e) { if (manual) return winAlert(`The notes for Soranix ${v} couldn't be loaded (${e.message}).\n\nThey're also on github.com/Crazyh1803/SoranixHardened/releases`, { title: "WHAT'S NEW" }); return; }
   if (!text) { if (manual) winAlert(`No notes were published for Soranix ${v}.`, { title: "WHAT'S NEW" }); return; }
   winAlert(text, { title: `WHAT'S NEW IN SORANIX ${v}`, ok: 'Close', wide: true });
 }
@@ -5828,7 +5875,7 @@ window.desktop?.onUpdate?.(async m => {
   } else if (m.state === 'downloading') { UPDL.pct = m.pct; if (m.version) UPDL.version = m.version; if (!UPDL.on) Object.assign(UPDL, { on: true, t0: performance.now() }); }
   else if (m.state === 'installing') { UPDL.on = false; showMsg(`INSTALLING SORANIX ${m.version} - BACK IN A FEW SECONDS`, 8000); }
   else if (m.state === 'none') showMsg(`SORANIX ${m.version} IS THE LATEST VERSION`, 2500);
-  else if (m.state === 'error') (UPDL.on = false), winAlert('The update could not be installed:\n' + m.message + '\n\nYou can also download it from github.com/mixooo/Soranix/releases', { title: 'UPDATE' });
+  else if (m.state === 'error') (UPDL.on = false), winAlert('The update could not be installed:\n' + m.message + '\n\nYou can also download it from github.com/Crazyh1803/SoranixHardened/releases', { title: 'UPDATE' });
 });
 
 /* buttons under the taskbar preview (point at Soranix on the taskbar) */

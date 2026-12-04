@@ -1,0 +1,11 @@
+{
+  "verifiedAt": "2026-12-04",
+  "runtime": "castLabs Electron 45.2.1+wvcus win32-x64",
+  "executableSha256": "5e4a1c7f6e5c821b7cda28306e5de6e0ca56d352cb8650191aa354f06dccf860",
+  "signatureSha256": "5fa221ee81ba266831c25883d978431cabd80ddd4a4514a607b580cf744312e1",
+  "signatureBytes": 1418,
+  "verification": "castlabs_evs.vmp -n verify-pkg -M 1 returned 0 inside Windows Sandbox",
+  "signupCredentials": "Guest config/cache removed before application launch; not exported",
+  "playback": "User confirmed audible playback for over one minute; observer recorded licensing success, no licensing HTTP errors, SDK playback errors or playback fault",
+  "sourceCommit": "96c27615e71f10b3145aba26a55593870723859b"
+}
