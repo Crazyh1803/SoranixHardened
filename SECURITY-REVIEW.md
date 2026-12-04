@@ -2,11 +2,13 @@
 
 Updated 2026-12-04. Status: **not approved for primary-system installation or release**. Upstream attribution remains mixooo/Soranix; review redistribution rights separately.
 
-## Current blocker
+## Spotify playback result
 
-Spotify authentication, library access and SDK device registration succeeded in the contained online Sandbox. The user heard only one or two seconds before tracks skipped. Targeted diagnostics subsequently recorded HTTP 500 responses from Spotify licensing endpoints and a playback error. After the stop-on-error change, the user confirmed playback stopped with an error; a later attempt displayed "Device not found." Reliable playback is not verified. A bounded device-registration/transfer retry and explicit reconnect handling now pass the isolated regression suite; an audible playback retry is pending.
+On 2026-12-04 the user confirmed audible Spotify playback for more than one minute after production VMP signing and the device-recovery fix. The isolated observer recorded successful licensing responses, no licensing HTTP error responses, no SDK playback errors, and no active playback fault during the check. This verifies the reported short-playback/skipping failure is resolved in this test; it is not long-duration or all-account compatibility coverage.
 
-The EVS verifier confirmed that the supplied runtime had a development-only VMP certificate. After user-operated account signup in the isolated guest, production streaming signing and verification with at least one day validity succeeded. The native executable SHA-256 remained 5e4a1c7f6e5c821b7cda28306e5de6e0ca56d352cb8650191aa354f06dccf860. Guest signup configuration/cache were removed before launching the app. This addresses the documented matching failure in [castLabs issue 193](https://github.com/castlabs/electron-releases/issues/193), but does not yet establish successful playback. VMP signing is separate from Authenticode signing.
+The EVS verifier confirmed the original runtime had a development-only VMP certificate. Production streaming signing and verification with at least one day validity succeeded. The native executable SHA-256 remained 5e4a1c7f6e5c821b7cda28306e5de6e0ca56d352cb8650191aa354f06dccf860. The public signature SHA-256 is 5fa221ee81ba266831c25883d978431cabd80ddd4a4514a607b580cf744312e1. Guest signup configuration/cache were removed before launching the app; no signing credentials were exported. VMP signing is separate from Authenticode signing. See the matching [castLabs issue 193](https://github.com/castlabs/electron-releases/issues/193).
+
+A bounded device-registration/transfer retry and explicit reconnect handling pass the isolated regression suite. Future packages must retain a valid production VMP signature for the exact native executable; the unmodified upstream runtime archive still contains its development signature. Normal packaging/release paths remain quarantined.
 
 ## Verified results
 
@@ -48,6 +50,6 @@ The EVS verifier confirmed that the supplied runtime had a development-only VMP 
 
 ## Remaining work
 
-Resolve the demonstrated licensing/device playback failure, complete ICE and application upgrade/rollback validation, establish native-runtime provenance assurance suitable for host installation, and complete process-attributed filesystem/registry and outbound behavior tracing. Widevine uses a separate native component update service; disabling application updates does not disable that service.
+Complete ICE and application upgrade/rollback validation, establish native-runtime provenance assurance suitable for host installation, and complete process-attributed filesystem/registry and outbound behavior tracing. Widevine uses a separate native component update service; disabling application updates does not disable that service.
 
 These tests are not a malware certification. No comprehensive malware scan, exhaustive dynamic trace or primary-system test was performed. No host application installation, main merge or release was made.
