@@ -1,0 +1,3 @@
+25636ed78d80713c409656efba07fd21fc1ffa04607f834436dda631fe2f0f8f  SoranixHardened-1.0.340-reviewed.zip
+6a510ee9960a2aebf932977abd51bc785c33234a4039b7f8bd3c5ec371a30413  SoranixHardened-reviewed-source.zip
+5fa221ee81ba266831c25883d978431cabd80ddd4a4514a607b580cf744312e1  electron.exe.sig

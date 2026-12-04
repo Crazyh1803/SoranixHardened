@@ -1,0 +1,14 @@
+{
+  "downloadSha256": "a17f87a95a62e8f336d6fa18e57b9bc83d513b02211e4e5771a45cfd7482740e",
+  "releaseImmutable": false,
+  "commitVerification": "unsigned",
+  "commit": "ab2120c6a5d49d412bcb2b7e3f9c9c3e74cb0243",
+  "commitSignatureVerified": false,
+  "releaseUrl": "https://github.com/castlabs/electron-releases/releases/tag/v45.2.1%2Bwvcus",
+  "asset": {
+    "size": 158442491,
+    "name": "electron-v45.2.1+wvcus-win32-x64.zip",
+    "downloadUrl": "https://github.com/castlabs/electron-releases/releases/download/v45.2.1%2Bwvcus/electron-v45.2.1%2Bwvcus-win32-x64.zip",
+    "digest": "sha256:a17f87a95a62e8f336d6fa18e57b9bc83d513b02211e4e5771a45cfd7482740e"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "date": "2026-12-04",
+  "userReportedScanners": [
+    "Netgear Armor",
+    "Malwarebytes"
+  ],
+  "userReportedIssues": 0,
+  "scope": "User reported zero issues after being asked to scan the prepared portable candidate; not independently verified scanner logs",
+  "microsoftSafetyScanner": "Official Microsoft-signed 1.463.595.0 failed to initialize in guest; exception 0x8007138F, return code 1. No successful scan claimed."
+}

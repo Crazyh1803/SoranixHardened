@@ -1,0 +1,7 @@
+{
+  "signature": "Valid",
+  "source": "Installed by the pinned castLabs Chromium component service inside isolated online Sandbox",
+  "version": "4.10.3112.0",
+  "signerVerifiedContains": "Google",
+  "sha256": "7b44e84403fbb3faee15ca2d56eb8432fdf4eb68812c4460abdd20972528e825"
+}

@@ -1,0 +1,42 @@
+{
+  "processNames": [
+    "SoranixHardened.exe"
+  ],
+  "events": 35554,
+  "networkPaths": [
+    "sandbox-guest:52288 -> sandbox-guest:8888",
+    "sandbox-guest:52719 -> sandbox-guest:8888",
+    "sandbox-guest:58219 -> sandbox-guest:8888",
+    "sandbox-guest:60182 -> sandbox-guest:8888",
+    "sandbox-guest:62723 -> sandbox-guest:8888",
+    "sandbox-guest:8888 -> sandbox-guest:52288",
+    "sandbox-guest:8888 -> sandbox-guest:52719",
+    "sandbox-guest:8888 -> sandbox-guest:58219",
+    "sandbox-guest:8888 -> sandbox-guest:60182",
+    "sandbox-guest:8888 -> sandbox-guest:62723"
+  ],
+  "writes": 5899,
+  "pathsNeedingReview": [
+    "HKLM\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Notifications\\Data\\418A073AA3BC1C75",
+    "HKLM\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
+    "HKLM\\SOFTWARE\\Policies\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
+    "HKLM\\System\\CurrentControlSet\\Control\\Class\\{4D36E96E-E325-11CE-BFC1-08002BE10318}\\0001",
+    "HKLM\\System\\CurrentControlSet\\Services\\bam\\State\\UserSettings\\GUEST-SID\\\\Device\\HarddiskVolume2\\SoranixFinalTest\\SoranixHardened.exe",
+    "HKLM\\System\\CurrentControlSet\\Services\\Tcpip\\Parameters",
+    "HKLM\\SYSTEM\\Software\\Microsoft\\TIP\\AggregateResults",
+    "HKLM\\SYSTEM\\SOFTWARE\\Microsoft\\TIP\\AggregateResults\\data",
+    "HKU\\GUEST-SID\\Software\\Microsoft\\CTF\\RemoteSession",
+    "HKU\\GUEST-SID\\Software\\Microsoft\\CTF\\RemoteSession\\CLSID",
+    "HKU\\GUEST-SID\\Software\\Microsoft\\CTF\\RemoteSession\\KeyboardLayout",
+    "HKU\\GUEST-SID\\Software\\Microsoft\\CTF\\RemoteSession\\Profile",
+    "HKU\\GUEST-SID\\Software\\Microsoft\\Spelling",
+    "HKU\\GUEST-SID\\Software\\Microsoft\\Spelling\\Dictionaries",
+    "HKU\\GUEST-SID\\Software\\Microsoft\\Spelling\\Options",
+    "HKU\\GUEST-SID\\SOFTWARE\\Microsoft\\Windows NT\\CurrentVersion\\Network\\Location Awareness",
+    "HKU\\GUEST-SID\\Software\\Microsoft\\Windows\\CurrentVersion\\ClosedCaptioning",
+    "HKU\\GUEST-SID\\Software\\Microsoft\\Windows\\CurrentVersion\\Internet Settings",
+    "HKU\\GUEST-SID\\SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Internet Settings\\Connections",
+    "HKU\\GUEST-SID\\Software\\Microsoft\\Windows\\CurrentVersion\\Run"
+  ],
+  "review": "Registry events examined separately: six Windows bookkeeping value writes (CTF, BAM, notifications, TIP); Run key opened existing/queried only. See registry-activity-review.json. Network paths were loopback port 8888 with adapters disabled."
+}
