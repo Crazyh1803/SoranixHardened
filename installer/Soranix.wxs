@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  Soranix installer (WiX 3). Built by installer\build-msi.ps1 from release\Soranix.
-  Per-user install: no admin prompt, goes to %LOCALAPPDATA%\Programs\Soranix.
+  Soranix installer (WiX 3). Built by installer\build-msi.ps1 from the reviewed payload.
+  Per-user install: no admin prompt, goes to %LOCALAPPDATA%\Programs\SoranixHardened.
 -->
 <Wix xmlns="http://schemas.microsoft.com/wix/2006/wi"
      xmlns:util="http://schemas.microsoft.com/wix/UtilExtension">
@@ -13,10 +13,10 @@
              Platform="x64" Description="Soranix $(var.Version) setup"
              Comments="Unofficial classic-style desktop player for Spotify. Not affiliated with Spotify." />
 
-    <!-- newer (or same-version rebuild) replaces the installed copy -->
-    <MajorUpgrade AllowSameVersionUpgrades="no"
+    <!-- A strictly newer version replaces the installed copy inside the transaction -->
+    <MajorUpgrade AllowSameVersionUpgrades="no" Schedule="afterInstallInitialize"
                   DowngradeErrorMessage="A newer version of Soranix is already installed." />
-    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="medium" />
 
     <!-- the icon used by Installed apps, the shortcuts and the setup itself -->
     <Icon Id="SoranixIcon.ico" SourceFile="$(var.IconFile)" />
@@ -57,6 +57,7 @@
     <DirectoryRef Id="INSTALLFOLDER">
       <Component Id="InstallFolderCleanup" Guid="1957055D-6F83-47A0-A2FF-E0F41710CB6D" Win64="yes">
         <RemoveFolder Id="RemoveInstallFolder" On="uninstall" />
+        <RemoveFolder Id="RemoveProgramsDirectory" Directory="ProgramsDir" On="uninstall" />
         <RegistryValue Root="HKCU" Key="Software\SoranixHardened" Name="InstallFolder" Type="string" Value="[INSTALLFOLDER]" KeyPath="yes" />
       </Component>
     </DirectoryRef>

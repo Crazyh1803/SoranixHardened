@@ -1,6 +1,6 @@
 # Soranix Hardened security review status
 
-This experimental fork is restricted to isolated testing. Primary-system installation and public releases remain blocked pending online authentication/playback, installer validation, runtime provenance and dynamic behavior review. See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for actual results and limitations. The upstream installation instructions retained below are not approval to install this fork or upstream binaries.
+The reviewed Windows 1.0.340 portable candidate is ready for controlled personal testing. Spotify playback, 20 runtime security checks, the 36-assertion installer suite with full ICE validation, and bounded activity tracing have passed. Public releases and a main merge remain separate decisions. See [SECURITY-REVIEW.md](SECURITY-REVIEW.md) for actual results and limitations. Use only the reviewed candidate and its recorded hashes; the upstream instructions below do not validate upstream binaries. See [VERIFICATION.md](VERIFICATION.md) for reproduction and build details.
 
 Use PowerShell 7 to run `scripts/prepare-sandbox-inputs.ps1` to download and hash-check inert test inputs and generate `Soranix-Offline-Test.wsb`. Launch that configuration to run the test script automatically in Windows Sandbox, with networking and clipboard disabled and one read-only input mapping. No package install scripts or downloaded executables run on the host. Results remain inside the disposable Sandbox under `C:\SoranixResults`.
 

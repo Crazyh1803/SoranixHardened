@@ -1,6 +1,7 @@
 #Requires -Version 7
 # Download and hash-check inert test inputs on the host. Never installs packages
 # or executes downloaded tools. Launch the resulting .wsb only for isolated tests.
+param([switch]$IncludeOnlineTools)
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $stage = Join-Path $repo 'sandbox-input'
@@ -43,6 +44,22 @@ $actual = (Get-FileHash "$stage\runtime\$nodeZip" -Algorithm SHA256).Hash.ToLowe
 if (!(Select-String -LiteralPath "$stage\runtime\node-SHASUMS256.txt" -SimpleMatch "$actual  $nodeZip")) { throw 'Node checksum mismatch' }
 $records += @{package='node';version='24.15.0';sha256=$actual;file=$nodeZip}
 $records | ConvertTo-Json -Depth 10 | Set-Content "$stage\provenance.json" -Encoding utf8
+if($IncludeOnlineTools){
+  Download 'https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip' "$stage\runtime\python-3.13.17-embed-amd64.zip"
+  if((Get-FileHash "$stage\runtime\python-3.13.17-embed-amd64.zip").Hash -ne '9E35319BFFEDAB8B36AD44D8F377CB4F1733BCEC257A0B6D04D94F01486DDB38'){throw 'Python hash mismatch'}
+  New-Item -ItemType Directory -Force "$stage\evs-wheels"|Out-Null
+  Copy-Item "$PSScriptRoot\evs-inputs.json" "$stage\evs-provenance.json" -Force
+  foreach($wheel in (Get-Content "$PSScriptRoot\evs-inputs.json" -Raw|ConvertFrom-Json)){
+    if(([uri]$wheel.url).Host -ne 'files.pythonhosted.org' -or ([uri]$wheel.url).Scheme -ne 'https'){throw 'Unexpected wheel source'}
+    $file=Join-Path "$stage\evs-wheels" $wheel.file;Download $wheel.url $file
+    if((Get-FileHash $file).Hash -ne $wheel.sha256){throw 'EVS wheel hash mismatch'}
+  }
+  Download 'https://github.com/wixtoolset/wix3/releases/download/wix3141rtm/wix314-binaries.zip' "$stage\runtime\wix314-binaries.zip"
+  if((Get-FileHash "$stage\runtime\wix314-binaries.zip").Hash -ne '6AC824E1642D6F7277D0ED7EA09411A508F6116BA6FAE0AA5F2C7DAA2FF43D31'){throw 'WiX hash mismatch'}
+  $baseline=& git -C $repo show '5d7ea63b26791ea93e62ce60ccac00264e24001e:app.js'
+  if($LASTEXITCODE){throw 'Previous reviewed source commit is required for application-upgrade testing'}
+  $baseline|Set-Content "$stage\baseline-app.js" -Encoding utf8
+}
 $sourceFiles = Get-Content "$repo\scripts\sandbox-source-files.json" -Raw | ConvertFrom-Json
 foreach ($relative in $sourceFiles) {
   if ([IO.Path]::IsPathRooted($relative) -or $relative -match '(^|[/\\])(\.\.|\.git|\.env|\.npmrc|\.ssh)([/\\]|$)') { throw 'Unsafe source inventory entry' }

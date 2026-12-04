@@ -1,6 +1,6 @@
 # Soranix Hardened security verification
 
-Updated 2026-12-04. Status: **not approved for primary-system installation or release**. Upstream attribution remains mixooo/Soranix; review redistribution rights separately.
+Updated 2026-12-04. Status: **ready for controlled personal testing on the primary Windows system using the reviewed portable candidate; not a public release or a safety certification**. Upstream attribution remains mixooo/Soranix; review redistribution rights separately.
 
 ## Spotify playback result
 
@@ -8,7 +8,7 @@ On 2026-12-04 the user confirmed audible Spotify playback for more than one minu
 
 The EVS verifier confirmed the original runtime had a development-only VMP certificate. Production streaming signing and verification with at least one day validity succeeded. The native executable SHA-256 remained 5e4a1c7f6e5c821b7cda28306e5de6e0ca56d352cb8650191aa354f06dccf860. The public signature SHA-256 is 5fa221ee81ba266831c25883d978431cabd80ddd4a4514a607b580cf744312e1. Guest signup configuration/cache were removed before launching the app; no signing credentials were exported. VMP signing is separate from Authenticode signing. See the matching [castLabs issue 193](https://github.com/castlabs/electron-releases/issues/193).
 
-A bounded device-registration/transfer retry and explicit reconnect handling pass the isolated regression suite. Future packages must retain a valid production VMP signature for the exact native executable; the unmodified upstream runtime archive still contains its development signature. Normal packaging/release paths remain quarantined.
+A bounded device-registration/transfer retry and explicit reconnect handling pass the isolated regression suite. Future packages must retain a valid production VMP signature for the exact native executable; the unmodified upstream runtime archive still contains its development signature. The data-only reviewed assembler and guest-only MSI builder replace the old icon-editing/signing build path. Public publishing remains disabled.
 
 ## Verified results
 
@@ -22,10 +22,10 @@ A bounded device-registration/transfer retry and explicit reconnect handling pas
 | Offline isolation | One read-only staged-input mapping; a write probe failed as intended. No network default routes, clipboard, host profile or credential directory mappings, or writable output shares. Explicit credential environment-name check was empty. |
 | Automatic startup | LogonCommand ran the test script in a fresh signed-in Sandbox without clipboard entry. |
 | Regression tests | Static, OAuth state/verifier/replay, memory-only credentials, bounded skin decompression and playback-fault/device-registration recovery tests passed inside Sandbox. |
-| Final runtime suite | All 20 checks passed against the final source, with an instrumented portable entry point and separate test profile. Checks cover renderer sandbox/context/Node isolation, trusted bridge, HTTP headers/private-file/traversal/method/Host denial, forged and subframe IPC denial, geometry validation, advertised disabled capabilities, disabled integrations, and malformed Discord frames. |
+| Final runtime suite | All 20 checks passed again against the final 1.0.340 portable candidate with networking disabled, with an instrumented portable entry point and separate test profile. Checks cover renderer sandbox/context/Node isolation, trusted bridge, HTTP headers/private-file/traversal/method/Host denial, forged and subframe IPC denial, geometry validation, advertised disabled capabilities, disabled integrations, and malformed Discord frames. |
 | Interactive UI | Launch, service selection, library dismissal, settings inspection and normal exit were observed. |
-| Installer | 18 assertions passed for per-user install/repair, synthetic MSI upgrade 1.0.339 to 1.0.340, uninstall, upstream-folder sentinel preservation and no automatic app launch. Initial clean install completed successfully after exceeding the original two-minute test limit. The synthetic version test reused an application payload; it is not application-version compatibility coverage. |
-| Installer limitation | MSI builds used -sval; ICE validation was skipped. No MSI was exported for host installation. Normal build/sign/install/publish scripts remain quarantined. |
+| Installer | Expanded suite passed 36 assertions: install 1.0.339 using the previous reviewed JavaScript, upgrade to current 1.0.340, launch both, restore a deleted file by repair, reject a downgrade, roll back an injected 1.0.341 upgrade failure, launch the restored 1.0.340, uninstall, remove shortcuts, preserve user data and upstream fixtures, and retain the production signature. |
+| Installer validation | Full ICE validation ran with zero errors for all three test packages and for the production build entry. Each test package reported 105 ICE91 warnings for per-user file/shortcut locations. These are expected for this strictly per-user installer; see [Microsoft ICE91 documentation](https://learn.microsoft.com/en-us/windows/win32/msi/ice91). No ICE actions were suppressed. Missing guest scripting-engine support was supplied using host-catalog-verified Microsoft DLLs, hash-checked and registered only inside the guest. No MSI was exported for host installation. |
 | Online containment | Fresh guest-only firewall configuration enabled all profiles, blocked default outbound traffic, enabled two private-network block rules and five narrow allow rules for HTTPS, public DNS, DHCP and the local UI. Public DNS and authenticated TLS to accounts.spotify.com succeeded. No host firewall setting was changed. |
 | Widevine | Installed inside the online Sandbox; DLL version 4.10.3112.0 had a valid Google signature. Its SHA-256 is recorded below. |
 
@@ -48,8 +48,18 @@ A bounded device-registration/transfer retry and explicit reconnect handling pas
 - Playback errors now disconnect the owning SDK instance, clear playback state and ignore late state events. Reconnection is explicit; unit tests cover stale/duplicate events and disconnect exceptions. Removed the misleading blanket attribution of every playback error to DRM.
 - Test-only online diagnostics record destination hostnames, command categories, status codes and playback flags; they do not record passwords, tokens, request contents, track IDs or titles.
 
-## Remaining work
+## Final candidate and activity review
 
-Complete ICE and application upgrade/rollback validation, establish native-runtime provenance assurance suitable for host installation, and complete process-attributed filesystem/registry and outbound behavior tracing. Widevine uses a separate native component update service; disabling application updates does not disable that service.
+The portable 1.0.340 candidate was assembled without executing downloaded tools or the app on the host. Native files match the pinned official archive catalog. The exact executable and production signature were retained through renamed installed-payload verification. A fresh read-only mapping exposed only the candidate to the guest; its write probe was denied. Payload hashes were checked before the final test entry was added inside the guest. The delivered package uses main.js and contains no test code, profile, signing credentials or build tools.
 
-These tests are not a malware certification. No comprehensive malware scan, exhaustive dynamic trace or primary-system test was performed. No host application installation, main merge or release was made.
+Process Monitor captured the authenticated app and a separate fresh-profile startup/idle session, including native child processes with the application executable name. The authenticated trace captured 70,152 app events; the fresh-profile startup trace captured 35,554. Observed file writes were attributable to app profile/cache state, temporary files, Chromium IPC, Windows filesystem metadata and test output. The startup registry mutations were Windows CTF remote-session state, background activity monitoring, notifications metadata and TIP instrumentation. The automatic-startup Run key was opened as an existing key and queried; no Run-key set/delete/new-key event was observed. The authenticated trace recorded HTTPS and configured public DNS traffic. Startup was checked with networking disabled. This is bounded session coverage, not exhaustive future behavior or packet-content analysis; raw traces and account profiles were not exported.
+
+The user reported that Netgear Armor and Malwarebytes found zero issues after being asked to scan the candidate. Their scanner logs were not independently inspected. Microsoft's fresh, signed Safety Scanner 1.463.595.0 failed to initialize in this Windows Sandbox image (0x8007138F, return code 1); no successful Microsoft malware scan is claimed.
+
+Candidate ZIP SHA-256: 25636ed78d80713c409656efba07fd21fc1ffa04607f834436dda631fe2f0f8f.
+
+## Limits and next step
+
+Begin with a controlled, standard-user primary-system test of the reviewed portable package. The app has not been installed or launched on the host. Retain normal antivirus protection; stop and report any security block rather than bypassing it. Spotify Premium and a public developer Client ID are required. Primary-system compatibility and long-duration playback remain untested. Other services and optional integrations are outside the verified Spotify result.
+
+The native executable has no Authenticode signature, although its bytes match the pinned official castLabs runtime and the production VMP signature passed EVS verification. The upstream release is mutable and its Git commit unsigned; local hashes and the reviewed source archive bind this candidate to the tested inputs. Widevine's separate native component update service can change the component after deployment. Future native/runtime changes or signature renewal require fresh provenance and isolated verification. No all-users MSI installation, exhaustive malware certification, main merge or public release is approved by these results. Review redistribution rights separately before any public release.
