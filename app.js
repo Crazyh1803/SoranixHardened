@@ -237,7 +237,7 @@ function haltPlayback(player, message) {
   if (S.player !== player) return;
   // Disconnect before accepting any more queued state/error events. A pause can
   // lose a race with the SDK advancing through an unplayable playlist.
-  Object.assign(S, { player: null, deviceId: null, playbackFault: true, track: null, paused: true, stopped: true, pos: 0, dur: 0 });
+  Object.assign(S, { player: null, deviceId: null, activated: false, playRequest: (S.playRequest || 0) + 1, playbackFault: true, track: null, paused: true, stopped: true, pos: 0, dur: 0 });
   try { player.disconnect(); } catch {}
   showMsg('PLAYBACK FAILED - PLAYER DISCONNECTED; PRESS PLAY TO RECONNECT', 8000);
   libStatus('Playback failed; the player was disconnected to prevent automatic skipping. ' + String(message || 'No further error detail.').slice(0, 300));
@@ -247,6 +247,7 @@ function initPlayer() {
   if (S.player) return;
   const p = new Spotify.Player({ name: 'Soranix', getOAuthToken: cb => getToken().then(cb).catch(() => {}), volume: S.vol / 100 });
   S.player = p;
+  S.activated = false;
   p.addListener('ready', ({ device_id }) => { if (S.player !== p) return; S.deviceId = device_id; showMsg('SORANIX READY - PRESS PLAY', 2500); switchDone('Spotify'); mixResume(); });
   p.addListener('not_ready', () => { if (S.player !== p) return; S.deviceId = null; showMsg('PLAYER WENT OFFLINE', 2500); });
   p.addListener('initialization_error', ({ message }) => playerError('This browser cannot play Spotify audio (' + message + '). Use Chrome, Edge or Firefox.'));
@@ -278,18 +279,49 @@ function onState(s) {
 setInterval(() => { const player = S.player; player?.getCurrentState().then(s => S.player === player && s && onState(s)).catch(() => {}); }, 1000);
 const curPos = () => (S.paused ? S.pos : Math.min(S.dur, S.pos + performance.now() - S.ts));
 
-function ready() {
+function ready(reconnect = false) {
   if (YT.on) { if (!YT.ready) showMsg(YT.blocked ? 'SOUNDCLOUD IS BLOCKING THIS CONNECTION FOR NOW - TRY AGAIN LATER' : W().up + ' IS STILL STARTING - ONE MOMENT', 2500); return YT.ready; }
   if (!LS.get('token')) { showMsg('CONNECT SPOTIFY FIRST', 2000); showWin('lib', true); return false; }
-  if (S.playbackFault && !S.player) { S.playbackFault = false; initPlayer(); showMsg('RECONNECTING PLAYER - SELECT A SONG WHEN READY', 3000); return false; }
+  if (S.playbackFault && !S.player) {
+    if (reconnect) { S.playbackFault = false; initPlayer(); showMsg('RECONNECTING PLAYER - SELECT A SONG WHEN READY', 3000); }
+    else showMsg('PLAYER DISCONNECTED - PRESS PLAY TO RECONNECT', 3000);
+    return false;
+  }
   if (!S.deviceId) { showMsg('PLAYER STILL STARTING - TRY AGAIN IN A SECOND', 2500); return false; }
   if (!S.activated) { S.activated = true; S.player.activateElement?.(); }
   return true;
 }
+async function recoverSpotifyDevice(deviceId, isCurrent) {
+  for (const delay of [0, 250, 750, 1500]) {
+    if (delay) await sleep(delay);
+    if (!isCurrent()) return false;
+    const devices = await api('/me/player/devices');
+    if (!isCurrent()) return false;
+    const device = devices?.devices?.find(d => d.id === deviceId);
+    if (!device) continue;
+    if (device.is_restricted) throw new Error('Spotify restricts playback on this device');
+    await api('/me/player', { method: 'PUT', body: { device_ids: [deviceId], play: false } });
+    if (!isCurrent()) return false;
+    await sleep(250);
+    return isCurrent();
+  }
+  throw new Error('Spotify has not registered this player yet. Wait for the ready message and retry.');
+}
 async function playBody(body) {
-  if (!ready()) return;
-  try { await api(`/me/player/play?device_id=${S.deviceId}`, { method: 'PUT', body }); S.stopped = false; }
-  catch (e) { showMsg('ERROR: ' + e.message.toUpperCase(), 3500); libStatus('Could not play: ' + e.message); }
+  if (!ready(true)) return;
+  const player = S.player, deviceId = S.deviceId, request = S.playRequest = (S.playRequest || 0) + 1;
+  const isCurrent = () => S.player === player && S.deviceId === deviceId && S.playRequest === request;
+  const start = () => api(`/me/player/play?device_id=${encodeURIComponent(deviceId)}`, { method: 'PUT', body });
+  try {
+    try { await start(); }
+    catch (e) {
+      if (!isCurrent()) return;
+      if (e.status !== 404 || !/device.*not.?found|no active device/i.test(e.message)) throw e;
+      if (!(await recoverSpotifyDevice(deviceId, isCurrent))) return;
+      await start(); // one bounded retry after registration/transfer; never a skip loop
+    }
+    if (isCurrent()) S.stopped = false;
+  } catch (e) { if (isCurrent()) { showMsg('ERROR: ' + e.message.toUpperCase(), 3500); libStatus('Could not play: ' + e.message); } }
 }
 /* The playlist window is the source of truth (like the classic players): we hand Spotify
    the exact songs around the chosen row, and jump to that row by position. */
@@ -317,7 +349,7 @@ function playIndex(i) {
 }
 const T = {
   play() {
-    if (!ready()) return;
+    if (!ready(true)) return;
     if (S.track && S.paused) return S.player.resume();
     if (S.track && !S.paused) return S.player.seek(0);
     // (from a stop: the first song of the service you're on, never a switch to another service)
@@ -328,7 +360,7 @@ const T = {
     showMsg('PLAYLIST EMPTY - PRESS EJECT TO ADD MUSIC', 2500);
   },
   pause() { if (ready() && S.track) S.player.togglePlay(); },
-  async stop() { if (!ready() || !S.track) return; await S.player.pause(); await S.player.seek(0); S.stopped = true; S.pos = 0; renderStatus(); },
+  async stop() { S.playRequest = (S.playRequest || 0) + 1; if (!ready() || !S.track) return; const player = S.player; await player.pause(); if (S.player !== player) return; await player.seek(0); if (S.player !== player) return; S.stopped = true; S.pos = 0; renderStatus(); },
   next() {
     console.log('[cmd] next', new Error().stack.split(String.fromCharCode(10)).slice(2, 4).join(' | '));
     if (!ready()) return;

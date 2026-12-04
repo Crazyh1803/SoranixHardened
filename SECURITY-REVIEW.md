@@ -1,12 +1,12 @@
 # Soranix Hardened security verification
 
-Reviewed 2026-12-03. Status: **not approved for primary-system installation or release**. Upstream attribution remains mixooo/Soranix; review redistribution rights separately.
+Updated 2026-12-04. Status: **not approved for primary-system installation or release**. Upstream attribution remains mixooo/Soranix; review redistribution rights separately.
 
 ## Current blocker
 
-Spotify authentication, library access and SDK device registration succeeded in the contained online Sandbox. The user heard only one or two seconds before tracks skipped. Targeted diagnostics subsequently recorded HTTP 500 responses from Spotify licensing endpoints and a playback error. After the stop-on-error change, the user confirmed playback stopped with an error; a later attempt displayed "Device not found." Reliable playback is not verified. The precise upstream/client compatibility cause is not established.
+Spotify authentication, library access and SDK device registration succeeded in the contained online Sandbox. The user heard only one or two seconds before tracks skipped. Targeted diagnostics subsequently recorded HTTP 500 responses from Spotify licensing endpoints and a playback error. After the stop-on-error change, the user confirmed playback stopped with an error; a later attempt displayed "Device not found." Reliable playback is not verified. A bounded device-registration/transfer retry and explicit reconnect handling now pass the isolated regression suite; an audible playback retry is pending.
 
-The published castLabs runtime is documented as development VMP-signed; production playback can require production signing. This is a compatibility consideration, **not a proven explanation for these HTTP 500 responses**. See [castLabs documentation](https://github.com/castlabs/electron-releases).
+The EVS verifier confirmed that the supplied runtime had a development-only VMP certificate. After user-operated account signup in the isolated guest, production streaming signing and verification with at least one day validity succeeded. The native executable SHA-256 remained 5e4a1c7f6e5c821b7cda28306e5de6e0ca56d352cb8650191aa354f06dccf860. Guest signup configuration/cache were removed before launching the app. This addresses the documented matching failure in [castLabs issue 193](https://github.com/castlabs/electron-releases/issues/193), but does not yet establish successful playback. VMP signing is separate from Authenticode signing.
 
 ## Verified results
 
@@ -19,7 +19,7 @@ The published castLabs runtime is documented as development VMP-signed; producti
 | Bundled libraries | All four vendored libraries matched the locked npm archive files byte-for-byte; Git preserves publisher bytes with vendor/** -text. |
 | Offline isolation | One read-only staged-input mapping; a write probe failed as intended. No network default routes, clipboard, host profile or credential directory mappings, or writable output shares. Explicit credential environment-name check was empty. |
 | Automatic startup | LogonCommand ran the test script in a fresh signed-in Sandbox without clipboard entry. |
-| Regression tests | Static, OAuth state/verifier/replay, memory-only credentials, bounded skin decompression and playback-fault tests passed inside Sandbox. |
+| Regression tests | Static, OAuth state/verifier/replay, memory-only credentials, bounded skin decompression and playback-fault/device-registration recovery tests passed inside Sandbox. |
 | Final runtime suite | All 20 checks passed against the final source, with an instrumented portable entry point and separate test profile. Checks cover renderer sandbox/context/Node isolation, trusted bridge, HTTP headers/private-file/traversal/method/Host denial, forged and subframe IPC denial, geometry validation, advertised disabled capabilities, disabled integrations, and malformed Discord frames. |
 | Interactive UI | Launch, service selection, library dismissal, settings inspection and normal exit were observed. |
 | Installer | 18 assertions passed for per-user install/repair, synthetic MSI upgrade 1.0.339 to 1.0.340, uninstall, upstream-folder sentinel preservation and no automatic app launch. Initial clean install completed successfully after exceeding the original two-minute test limit. The synthetic version test reused an application payload; it is not application-version compatibility coverage. |

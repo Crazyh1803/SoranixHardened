@@ -56,6 +56,9 @@ try {
   & "$nodeDir\node.exe" tests\playback-fault.cjs *> "$out\playback-fault-tests.txt"
   if ($LASTEXITCODE) { throw 'Playback fault regression failed' }
   $checks += 'playback fault regression passed'
+  & "$nodeDir\node.exe" tests\playback-device.cjs *> "$out\playback-device-tests.txt"
+  if ($LASTEXITCODE) { throw 'Playback device regression failed' }
+  $checks += 'playback device regression passed'
   New-Item -ItemType Directory -Force node_modules | Out-Null
   $provenance = Get-Content C:\SoranixInput\provenance.json -Raw | ConvertFrom-Json
   foreach ($p in $provenance | Where-Object registryMatch) {

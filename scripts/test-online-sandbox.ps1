@@ -1,3 +1,4 @@
+param([switch]$PrepareOnly)
 $ErrorActionPreference='Stop'
 if (!(Test-Path C:\SoranixInput\input-manifest.json) -or [Security.Principal.WindowsIdentity]::GetCurrent().Name -notmatch '\\WDAGUtilityAccount$') {throw 'Prepared disposable Windows Sandbox required'}
 $out='C:\SoranixResults';New-Item -ItemType Directory -Force $out|Out-Null
@@ -35,6 +36,6 @@ try {
   Get-ChildItem C:\SoranixInput\source -Force|Copy-Item -Destination C:\SoranixOnline\resources\app -Recurse -Force
   Remove-Item C:\SoranixOnline\resources\default_app.asar -Force
   $pkg='C:\SoranixOnline\resources\app\package.json';$p=Get-Content $pkg -Raw|ConvertFrom-Json;$p.main='tests/online-observer.cjs';$p|ConvertTo-Json -Depth 10|Set-Content $pkg
-  Start-Process C:\SoranixOnline\electron.exe -ArgumentList '--disable-gpu' -WorkingDirectory C:\SoranixOnline\resources\app
+  if (!$PrepareOnly) { Start-Process C:\SoranixOnline\electron.exe -ArgumentList '--disable-gpu' -WorkingDirectory C:\SoranixOnline\resources\app }
   Set-Content "$out\online-ready.exit" '0'
 } catch {$_|Out-String|Set-Content "$out\online-failure.txt";Set-Content "$out\online-ready.exit" '1';exit 1}
